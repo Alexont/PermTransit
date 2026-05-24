@@ -1,0 +1,136 @@
+@{ ViewData["Title"] = "Отчёты"; var routeStats = ViewBag.RouteStats as System.Collections.IEnumerable; var driverStats = ViewBag.DriverStats as System.Collections.IEnumerable; }
+
+<div class="mb-6 flex justify-between items-end">
+    <div>
+        <h1 class="text-3xl font-extrabold text-on-background">Отчёты и аналитика</h1>
+        <p class="text-outline mt-1 font-medium">Период: @ViewBag.From — @ViewBag.To</p>
+    </div>
+</div>
+
+<form method="get" class="bg-surface-container-lowest p-5 rounded-xl border border-slate-100 shadow-sm mb-6 max-w-2xl">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+        <div>
+            <label class="block text-xs font-semibold text-outline mb-1">С даты</label>
+            <input type="date" name="from" value="@ViewBag.From" class="w-full px-3 py-2 border border-outline-variant rounded-lg text-sm"/>
+        </div>
+        <div>
+            <label class="block text-xs font-semibold text-outline mb-1">По дату</label>
+            <input type="date" name="to" value="@ViewBag.To" class="w-full px-3 py-2 border border-outline-variant rounded-lg text-sm"/>
+        </div>
+        <button type="submit" class="flex items-center justify-center gap-2 px-4 py-2 bg-primary text-white rounded-lg text-sm font-semibold">
+            <span class="material-symbols-outlined text-[18px]">filter_alt</span> Применить
+        </button>
+    </div>
+</form>
+
+<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
+    <div class="bg-surface-container-lowest p-4 rounded-xl border border-slate-100 shadow-sm">
+        <div class="text-[10px] font-bold text-outline uppercase">Всего рейсов</div>
+        <div class="text-3xl font-extrabold text-on-background mt-1">@ViewBag.TotalTrips</div>
+    </div>
+    <div class="bg-surface-container-lowest p-4 rounded-xl border border-slate-100 shadow-sm">
+        <div class="text-[10px] font-bold text-outline uppercase">Завершено</div>
+        <div class="text-3xl font-extrabold text-secondary mt-1">@ViewBag.CompletedTrips</div>
+    </div>
+    <div class="bg-surface-container-lowest p-4 rounded-xl border border-slate-100 shadow-sm">
+        <div class="text-[10px] font-bold text-outline uppercase">Отменено</div>
+        <div class="text-3xl font-extrabold text-error mt-1">@ViewBag.CancelledTrips</div>
+    </div>
+    <div class="bg-surface-container-lowest p-4 rounded-xl border border-slate-100 shadow-sm">
+        <div class="text-[10px] font-bold text-outline uppercase">Пробег, км</div>
+        <div class="text-3xl font-extrabold text-primary mt-1">@(((decimal)ViewBag.TotalDistance).ToString("N0"))</div>
+    </div>
+    <div class="bg-surface-container-lowest p-4 rounded-xl border border-slate-100 shadow-sm">
+        <div class="text-[10px] font-bold text-outline uppercase">Топлива, л</div>
+        <div class="text-3xl font-extrabold text-amber-600 mt-1">@(((decimal)ViewBag.TotalLiters).ToString("N0"))</div>
+    </div>
+    <div class="bg-surface-container-lowest p-4 rounded-xl border border-slate-100 shadow-sm">
+        <div class="text-[10px] font-bold text-outline uppercase">Сумма, ₽</div>
+        <div class="text-2xl font-extrabold text-on-background mt-1">@(((decimal)ViewBag.TotalCost).ToString("N0"))</div>
+    </div>
+</div>
+
+<div class="bg-surface-container-lowest p-6 rounded-xl border border-slate-100 shadow-sm mb-6">
+    <h2 class="text-lg font-bold mb-4">Экспорт в Excel</h2>
+    <div class="flex flex-wrap gap-3">
+        <a asp-action="ExportTrips" asp-route-from="@ViewBag.From" asp-route-to="@ViewBag.To" class="flex items-center gap-2 px-5 py-3 bg-primary text-white rounded-lg font-semibold shadow-lg shadow-primary/20">
+            <span class="material-symbols-outlined">description</span>
+            <div class="text-left">
+                <div class="text-sm">Рейсы за период</div>
+                <div class="text-[10px] opacity-80">xlsx</div>
+            </div>
+        </a>
+        <a asp-action="ExportRefuelings" asp-route-from="@ViewBag.From" asp-route-to="@ViewBag.To" class="flex items-center gap-2 px-5 py-3 bg-secondary text-white rounded-lg font-semibold shadow-lg shadow-secondary/20">
+            <span class="material-symbols-outlined">local_gas_station</span>
+            <div class="text-left">
+                <div class="text-sm">Заправки за период</div>
+                <div class="text-[10px] opacity-80">xlsx</div>
+            </div>
+        </a>
+        <a asp-action="ExportFleet" class="flex items-center gap-2 px-5 py-3 bg-tertiary text-white rounded-lg font-semibold shadow-lg shadow-tertiary/20">
+            <span class="material-symbols-outlined">directions_bus</span>
+            <div class="text-left">
+                <div class="text-sm">Реестр автопарка</div>
+                <div class="text-[10px] opacity-80">xlsx</div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="bg-surface-container-lowest rounded-xl border border-slate-100 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-100">
+            <h3 class="text-sm font-bold uppercase text-outline">Загруженность маршрутов</h3>
+        </div>
+        <table class="w-full text-sm">
+            <thead class="bg-surface-container text-outline text-xs uppercase">
+                <tr>
+                    <th class="px-4 py-2 text-left">№</th>
+                    <th class="px-4 py-2 text-left">Маршрут</th>
+                    <th class="px-4 py-2 text-right">Рейсов</th>
+                    <th class="px-4 py-2 text-right">Завершено</th>
+                    <th class="px-4 py-2 text-right">Пробег</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                @foreach (dynamic r in routeStats ?? Array.Empty<object>())
+                {
+                    <tr>
+                        <td class="px-4 py-2 font-bold text-primary">@r.Number</td>
+                        <td class="px-4 py-2 truncate max-w-[260px]">@r.Name</td>
+                        <td class="px-4 py-2 text-right font-mono">@r.TotalTrips</td>
+                        <td class="px-4 py-2 text-right font-mono text-secondary">@r.Completed</td>
+                        <td class="px-4 py-2 text-right font-mono">@(((decimal)r.Distance).ToString("N0")) км</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="bg-surface-container-lowest rounded-xl border border-slate-100 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-100">
+            <h3 class="text-sm font-bold uppercase text-outline">Топ водителей</h3>
+        </div>
+        <table class="w-full text-sm">
+            <thead class="bg-surface-container text-outline text-xs uppercase">
+                <tr>
+                    <th class="px-4 py-2 text-left">Водитель</th>
+                    <th class="px-4 py-2 text-right">Рейсов</th>
+                    <th class="px-4 py-2 text-right">Завершено</th>
+                    <th class="px-4 py-2 text-right">Пробег</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                @foreach (dynamic d in driverStats ?? Array.Empty<object>())
+                {
+                    <tr>
+                        <td class="px-4 py-2 truncate max-w-[220px]">@d.FullName</td>
+                        <td class="px-4 py-2 text-right font-mono">@d.TotalTrips</td>
+                        <td class="px-4 py-2 text-right font-mono text-secondary">@d.Completed</td>
+                        <td class="px-4 py-2 text-right font-mono">@(((decimal)d.Distance).ToString("N0")) км</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

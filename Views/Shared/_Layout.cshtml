@@ -1,0 +1,238 @@
+@using Microsoft.AspNetCore.Identity
+@using PermTransit.Models.Entities
+@using PermTransit.Models.Enums
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+<!DOCTYPE html>
+<html class="light" lang="ru">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>@ViewData["Title"] — PermTransit</title>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@@100..700,0..1&display=swap" rel="stylesheet"/>
+
+    <!-- Tailwind CDN with forms plugin -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#1E88E5",
+                        "primary-container": "#1275e2",
+                        "primary-fixed": "#d6e3ff",
+                        "primary-fixed-dim": "#aac7ff",
+                        "on-primary": "#ffffff",
+                        "on-primary-container": "#000512",
+                        "secondary": "#43A047",
+                        "secondary-container": "#9df897",
+                        "on-secondary": "#ffffff",
+                        "tertiary": "#546E7A",
+                        "on-tertiary": "#ffffff",
+                        "error": "#ba1a1a",
+                        "error-container": "#ffdad6",
+                        "on-error": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "background": "#f9f9ff",
+                        "surface": "#f9f9ff",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-container-low": "#f1f3fc",
+                        "surface-container": "#e6e8f1",
+                        "surface-container-high": "#e0e2eb",
+                        "surface-variant": "#e0e2eb",
+                        "outline": "#717785",
+                        "outline-variant": "#c1c6d5",
+                        "on-background": "#181c22",
+                        "on-surface": "#181c22",
+                        "on-surface-variant": "#414753"
+                    },
+                    fontFamily: {
+                        body: ['Inter', 'sans-serif'],
+                        display: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .nav-link-active {
+            background-color: #e8f1ff;
+            color: #005cb8;
+            border-right: 4px solid #1E88E5;
+            font-weight: 600;
+        }
+        [type='text'], [type='email'], [type='password'], [type='number'],
+        [type='tel'], [type='url'], [type='date'], [type='datetime-local'],
+        [type='time'], [type='search'], select, textarea {
+            border-radius: 0.5rem;
+        }
+    </style>
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="bg-background text-on-background font-body antialiased min-h-screen">
+@if (SignInManager.IsSignedIn(User))
+{
+    var currentUser = await UserManager.GetUserAsync(User);
+    var userName = currentUser?.FullName ?? User.Identity?.Name ?? "Пользователь";
+    var userRoles = currentUser != null ? await UserManager.GetRolesAsync(currentUser) : new List<string>();
+    var primaryRole = userRoles.FirstOrDefault() ?? "";
+    var roleRu = primaryRole switch
+    {
+        UserRoles.Administrator => "Администратор",
+        UserRoles.Dispatcher => "Диспетчер",
+        UserRoles.Manager => "Руководитель",
+        UserRoles.Driver => "Водитель",
+        _ => primaryRole
+    };
+    var controller = (string?)ViewContext.RouteData.Values["controller"] ?? "";
+
+    string NavClass(string target) =>
+        controller.Equals(target, StringComparison.OrdinalIgnoreCase)
+            ? "nav-link-active px-4 py-3 flex items-center gap-3"
+            : "text-slate-600 px-4 py-3 flex items-center gap-3 hover:bg-slate-100 transition-all";
+
+    <header class="fixed top-0 w-full z-50 flex justify-between items-center px-6 h-16 bg-white border-b border-slate-200 shadow-sm">
+        <div class="flex items-center gap-4">
+            <a asp-controller="Home" asp-action="Index" class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-primary to-primary-container flex items-center justify-center">
+                    <span class="material-symbols-outlined text-white">directions_bus</span>
+                </div>
+                <span class="text-xl font-bold text-primary">PermTransit</span>
+            </a>
+        </div>
+        <div class="flex items-center gap-6">
+            <div class="flex items-center gap-3">
+                <div class="text-right">
+                    <div class="text-sm font-semibold text-slate-900">@userName</div>
+                    <div class="text-xs text-outline">@roleRu</div>
+                </div>
+                <div class="w-10 h-10 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-semibold">
+                    @(userName.Length > 0 ? userName[0].ToString() : "?")
+                </div>
+                <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="/" method="post" class="inline">
+                    <button type="submit" class="material-symbols-outlined text-outline hover:text-error transition-colors" title="Выйти">logout</button>
+                </form>
+            </div>
+        </div>
+    </header>
+
+    <aside class="fixed left-0 top-16 h-[calc(100vh-64px)] w-64 bg-slate-50 border-r border-slate-200 flex flex-col pt-4 overflow-y-auto">
+        <div class="px-6 mb-6">
+            <div class="text-lg font-semibold text-slate-800">@roleRu</div>
+            <div class="text-xs text-outline">Учёт пермских автобусов</div>
+        </div>
+        <nav class="flex-1">
+            <a class="@NavClass("Home")" href="@Url.Action("Index", "Home")">
+                <span class="material-symbols-outlined">dashboard</span>
+                <span class="text-sm">Главная</span>
+            </a>
+
+            @if (User.IsInRole(UserRoles.Dispatcher) || User.IsInRole(UserRoles.Administrator) || User.IsInRole(UserRoles.Manager))
+            {
+                <a class="@NavClass("Map")" href="@Url.Action("Index", "Map")">
+                    <span class="material-symbols-outlined">map</span>
+                    <span class="text-sm">Карта</span>
+                </a>
+                <a class="@NavClass("Trips")" href="@Url.Action("Index", "Trips")">
+                    <span class="material-symbols-outlined">route</span>
+                    <span class="text-sm">Рейсы</span>
+                </a>
+                <a class="@NavClass("Vehicles")" href="@Url.Action("Index", "Vehicles")">
+                    <span class="material-symbols-outlined">directions_bus</span>
+                    <span class="text-sm">Транспорт</span>
+                </a>
+                <a class="@NavClass("Drivers")" href="@Url.Action("Index", "Drivers")">
+                    <span class="material-symbols-outlined">person_pin</span>
+                    <span class="text-sm">Водители</span>
+                </a>
+                <a class="@NavClass("Routes")" href="@Url.Action("Index", "Routes")">
+                    <span class="material-symbols-outlined">alt_route</span>
+                    <span class="text-sm">Маршруты</span>
+                </a>
+                <a class="@NavClass("Refuelings")" href="@Url.Action("Index", "Refuelings")">
+                    <span class="material-symbols-outlined">local_gas_station</span>
+                    <span class="text-sm">Заправки</span>
+                </a>
+            }
+
+            @if (User.IsInRole(UserRoles.Driver))
+            {
+                <a class="@NavClass("MyTrips")" href="@Url.Action("Index", "MyTrips")">
+                    <span class="material-symbols-outlined">route</span>
+                    <span class="text-sm">Мои рейсы</span>
+                </a>
+                <a class="@NavClass("Refuelings")" href="@Url.Action("Index", "Refuelings")">
+                    <span class="material-symbols-outlined">local_gas_station</span>
+                    <span class="text-sm">Мои заправки</span>
+                </a>
+            }
+
+            @if (User.IsInRole(UserRoles.Administrator))
+            {
+                <div class="px-4 pt-4 pb-2 text-[11px] font-bold uppercase tracking-wider text-outline">Администрирование</div>
+                <a class="@NavClass("Carriers")" href="@Url.Action("Index", "Carriers")">
+                    <span class="material-symbols-outlined">business</span>
+                    <span class="text-sm">Перевозчики</span>
+                </a>
+                <a class="@NavClass("VehicleBrands")" href="@Url.Action("Index", "VehicleBrands")">
+                    <span class="material-symbols-outlined">category</span>
+                    <span class="text-sm">Марки и модели</span>
+                </a>
+                <a class="@NavClass("Users")" href="@Url.Action("Index", "Users")">
+                    <span class="material-symbols-outlined">manage_accounts</span>
+                    <span class="text-sm">Пользователи</span>
+                </a>
+            }
+
+            @if (User.IsInRole(UserRoles.Manager) || User.IsInRole(UserRoles.Administrator))
+            {
+                <div class="px-4 pt-4 pb-2 text-[11px] font-bold uppercase tracking-wider text-outline">Аналитика</div>
+                <a class="@NavClass("Reports")" href="@Url.Action("Index", "Reports")">
+                    <span class="material-symbols-outlined">assessment</span>
+                    <span class="text-sm">Отчёты</span>
+                </a>
+            }
+        </nav>
+    </aside>
+
+    <main class="ml-64 mt-16 p-8 min-h-[calc(100vh-64px)]">
+        <div class="max-w-7xl mx-auto">
+            @if (TempData["Success"] != null)
+            {
+                <div class="mb-4 p-4 bg-secondary-container/30 border border-secondary/30 text-secondary rounded-lg flex items-center gap-3">
+                    <span class="material-symbols-outlined">check_circle</span>
+                    <span>@TempData["Success"]</span>
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="mb-4 p-4 bg-error-container border border-error/30 text-on-error-container rounded-lg flex items-center gap-3">
+                    <span class="material-symbols-outlined">error</span>
+                    <span>@TempData["Error"]</span>
+                </div>
+            }
+            @RenderBody()
+        </div>
+    </main>
+}
+else
+{
+    <main class="min-h-screen">
+        @RenderBody()
+    </main>
+}
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+<script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

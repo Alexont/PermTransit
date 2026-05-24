@@ -1,0 +1,57 @@
+@model PermTransit.Models.Entities.Carrier
+@{
+    ViewData["Title"] = Model.ShortName;
+}
+
+<div class="mb-6 flex justify-between items-end">
+    <div>
+        <a asp-action="Index" class="text-outline hover:text-primary text-sm flex items-center gap-1 mb-2">
+            <span class="material-symbols-outlined text-[18px]">arrow_back</span> К списку
+        </a>
+        <h1 class="text-3xl font-extrabold text-on-background tracking-tight">@Model.ShortName</h1>
+        <p class="text-outline mt-1 font-medium">@Model.Name</p>
+    </div>
+    <div class="flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="flex items-center gap-2 px-4 py-2.5 bg-primary text-white rounded-lg font-semibold hover:opacity-90">
+            <span class="material-symbols-outlined text-[20px]">edit</span> Редактировать
+        </a>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2 bg-surface-container-lowest p-6 rounded-xl border border-slate-100 shadow-sm">
+        <h2 class="text-lg font-bold text-on-surface mb-4">Реквизиты</h2>
+        <dl class="space-y-3">
+            <div class="grid grid-cols-3 gap-4"><dt class="text-sm text-outline">ИНН</dt><dd class="col-span-2 font-mono text-on-surface">@Model.Inn</dd></div>
+            <div class="grid grid-cols-3 gap-4"><dt class="text-sm text-outline">КПП</dt><dd class="col-span-2 font-mono text-on-surface">@(Model.Kpp ?? "—")</dd></div>
+            <div class="grid grid-cols-3 gap-4"><dt class="text-sm text-outline">Адрес</dt><dd class="col-span-2 text-on-surface">@(Model.Address ?? "—")</dd></div>
+            <div class="grid grid-cols-3 gap-4"><dt class="text-sm text-outline">Директор</dt><dd class="col-span-2 text-on-surface">@(Model.DirectorName ?? "—")</dd></div>
+            <div class="grid grid-cols-3 gap-4"><dt class="text-sm text-outline">Телефон</dt><dd class="col-span-2 text-on-surface">@(Model.Phone ?? "—")</dd></div>
+            <div class="grid grid-cols-3 gap-4"><dt class="text-sm text-outline">Email</dt><dd class="col-span-2 text-on-surface">@(Model.Email ?? "—")</dd></div>
+            <div class="grid grid-cols-3 gap-4"><dt class="text-sm text-outline">Договор</dt><dd class="col-span-2 text-on-surface">@Model.ContractNumber от @Model.ContractDate?.ToString("dd.MM.yyyy")</dd></div>
+        </dl>
+    </div>
+    <div class="space-y-4">
+        <div class="bg-surface-container-lowest p-6 rounded-xl border border-slate-100 shadow-sm">
+            <div class="flex items-center gap-3 mb-2">
+                <span class="material-symbols-outlined text-primary">directions_bus</span>
+                <div class="text-sm text-outline font-medium">Транспорт</div>
+            </div>
+            <div class="text-3xl font-extrabold text-on-surface">@Model.Vehicles.Count</div>
+        </div>
+        <div class="bg-surface-container-lowest p-6 rounded-xl border border-slate-100 shadow-sm">
+            <div class="flex items-center gap-3 mb-2">
+                <span class="material-symbols-outlined text-secondary">person_pin</span>
+                <div class="text-sm text-outline font-medium">Водители</div>
+            </div>
+            <div class="text-3xl font-extrabold text-on-surface">@Model.Drivers.Count</div>
+        </div>
+        <div class="bg-surface-container-lowest p-6 rounded-xl border border-slate-100 shadow-sm">
+            <div class="flex items-center gap-3 mb-2">
+                <span class="material-symbols-outlined text-amber-600">alt_route</span>
+                <div class="text-sm text-outline font-medium">Маршруты</div>
+            </div>
+            <div class="text-3xl font-extrabold text-on-surface">@Model.Routes.Count</div>
+        </div>
+    </div>
+</div>

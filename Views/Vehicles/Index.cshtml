@@ -1,0 +1,161 @@
+@model IEnumerable<PermTransit.Models.Entities.Vehicle>
+@using PermTransit.Models.Enums
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{ ViewData["Title"] = "Автопарк"; }
+
+<div class="flex justify-between items-end mb-6">
+    <div>
+        <h1 class="text-3xl font-extrabold text-on-background">Автопарк</h1>
+        <p class="text-outline mt-1 font-medium">Всего ТС: @Model.Count()</p>
+    </div>
+    @if (User.IsInRole(UserRoles.Administrator))
+    {
+        <a asp-action="Create" class="flex items-center gap-2 px-4 py-2.5 bg-primary text-white rounded-lg font-semibold shadow-lg shadow-primary/20">
+            <span class="material-symbols-outlined text-[20px]">add</span> Новое ТС
+        </a>
+    }
+</div>
+
+<form method="get" class="mb-6 flex flex-wrap gap-3">
+    <div class="relative flex-1 min-w-[200px] max-w-md">
+        <input type="text" name="search" value="@ViewBag.Search" placeholder="Поиск по гос.номеру или гаражному..." class="w-full pl-10 pr-4 py-2 rounded-lg border border-outline-variant"/>
+        <span class="material-symbols-outlined absolute left-3 top-2 text-outline text-lg">search</span>
+    </div>
+    <select name="status" class="px-3 py-2 rounded-lg border border-outline-variant text-sm">
+        <option value="">Все статусы</option>
+        @foreach (var s in Enum.GetValues<VehicleStatus>())
+        {
+            <option value="@((int)s)" selected="@(ViewBag.Status != null && (VehicleStatus)ViewBag.Status == s)">@s</option>
+        }
+    </select>
+    <select name="carrierId" class="px-3 py-2 rounded-lg border border-outline-variant text-sm">
+        <option value="">Все перевозчики</option>
+        @foreach (var c in (SelectList)ViewBag.Carriers)
+        {
+            <option value="@c.Value" selected="@c.Selected">@c.Text</option>
+        }
+    </select>
+    <button type="submit" class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-semibold">Применить</button>
+    <a asp-action="Index" class="px-4 py-2 bg-surface-container border border-outline-variant rounded-lg text-sm font-semibold">Сбросить</a>
+</form>
+
+<div class="bg-surface-container-lowest rounded-xl border border-slate-100 shadow-sm overflow-hidden">
+    <table class="w-full">
+        <thead class="bg-slate-50 text-outline text-xs uppercase">
+            <tr>
+                <th class="px-4 py-3 text-left">
+                    <a asp-action="Index" asp-route-sortBy="garagenumber" asp-route-sortOrder="@(ViewBag.SortBy == "garagenumber" && ViewBag.SortOrder == "asc" ? "desc" : "asc")"
+                       asp-route-search="@ViewBag.Search" asp-route-status="@ViewBag.Status" asp-route-carrierId="@ViewBag.CarrierId"
+                       class="flex items-center gap-1 hover:text-primary font-bold cursor-pointer select-none">
+                        Гаражный
+                        @if (ViewBag.SortBy == "garagenumber")
+                        {
+                            <span class="text-primary">@(ViewBag.SortOrder == "asc" ? "▲" : "▼")</span>
+                        }
+                    </a>
+                </th>
+                <th class="px-4 py-3 text-left">
+                    <a asp-action="Index" asp-route-sortBy="licenseplate" asp-route-sortOrder="@(ViewBag.SortBy == "licenseplate" && ViewBag.SortOrder == "asc" ? "desc" : "asc")"
+                       asp-route-search="@ViewBag.Search" asp-route-status="@ViewBag.Status" asp-route-carrierId="@ViewBag.CarrierId"
+                       class="flex items-center gap-1 hover:text-primary font-bold cursor-pointer select-none">
+                        Гос. номер
+                        @if (ViewBag.SortBy == "licenseplate")
+                        {
+                            <span class="text-primary">@(ViewBag.SortOrder == "asc" ? "▲" : "▼")</span>
+                        }
+                    </a>
+                </th>
+                <th class="px-4 py-3 text-left">
+                    <a asp-action="Index" asp-route-sortBy="model" asp-route-sortOrder="@(ViewBag.SortBy == "model" && ViewBag.SortOrder == "asc" ? "desc" : "asc")"
+                       asp-route-search="@ViewBag.Search" asp-route-status="@ViewBag.Status" asp-route-carrierId="@ViewBag.CarrierId"
+                       class="flex items-center gap-1 hover:text-primary font-bold cursor-pointer select-none">
+                        Модель
+                        @if (ViewBag.SortBy == "model")
+                        {
+                            <span class="text-primary">@(ViewBag.SortOrder == "asc" ? "▲" : "▼")</span>
+                        }
+                    </a>
+                </th>
+                <th class="px-4 py-3 text-left">
+                    <a asp-action="Index" asp-route-sortBy="carrier" asp-route-sortOrder="@(ViewBag.SortBy == "carrier" && ViewBag.SortOrder == "asc" ? "desc" : "asc")"
+                       asp-route-search="@ViewBag.Search" asp-route-status="@ViewBag.Status" asp-route-carrierId="@ViewBag.CarrierId"
+                       class="flex items-center gap-1 hover:text-primary font-bold cursor-pointer select-none">
+                        Перевозчик
+                        @if (ViewBag.SortBy == "carrier")
+                        {
+                            <span class="text-primary">@(ViewBag.SortOrder == "asc" ? "▲" : "▼")</span>
+                        }
+                    </a>
+                </th>
+                <!-- Год выпуска -->
+                <th class="px-4 py-3 text-left">
+                    <a asp-action="Index" asp-route-sortBy="productionyear" asp-route-sortOrder="@(ViewBag.SortBy == "productionyear" && ViewBag.SortOrder == "asc" ? "desc" : "asc")"
+                       asp-route-search="@ViewBag.Search" asp-route-status="@ViewBag.Status" asp-route-carrierId="@ViewBag.CarrierId"
+                       class="flex items-center gap-1 hover:text-primary font-bold cursor-pointer select-none">
+                        Год
+                        @if (ViewBag.SortBy == "productionyear")
+                        {
+                            <span class="text-primary">@(ViewBag.SortOrder == "asc" ? "▲" : "▼")</span>
+                        }
+                    </a>
+                </th>
+
+                <!-- Пробег -->
+                <th class="px-4 py-3 text-left">
+                    <a asp-action="Index" asp-route-sortBy="odometerkm" asp-route-sortOrder="@(ViewBag.SortBy == "odometerkm" && ViewBag.SortOrder == "asc" ? "desc" : "asc")"
+                       asp-route-search="@ViewBag.Search" asp-route-status="@ViewBag.Status" asp-route-carrierId="@ViewBag.CarrierId"
+                       class="flex items-center gap-1 hover:text-primary font-bold cursor-pointer select-none">
+                        Пробег
+                        @if (ViewBag.SortBy == "odometerkm")
+                        {
+                            <span class="text-primary">@(ViewBag.SortOrder == "asc" ? "▲" : "▼")</span>
+                        }
+                    </a>
+                </th>
+                <th class="px-4 py-3 text-left">
+                    <a asp-action="Index" asp-route-sortBy="status" asp-route-sortOrder="@(ViewBag.SortBy == "status" && ViewBag.SortOrder == "asc" ? "desc" : "asc")"
+                       asp-route-search="@ViewBag.Search" asp-route-status="@ViewBag.Status" asp-route-carrierId="@ViewBag.CarrierId"
+                       class="flex items-center gap-1 hover:text-primary font-bold cursor-pointer select-none">
+                        Статус
+                        @if (ViewBag.SortBy == "status")
+                        {
+                            <span class="text-primary">@(ViewBag.SortOrder == "asc" ? "▲" : "▼")</span>
+                        }
+                    </a>
+                </th>
+                <th class="px-4 py-3 text-right">Действия</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+            @foreach (var v in Model)
+            {
+                var (bg, txt, ru) = v.Status switch
+                {
+                    VehicleStatus.Active => ("bg-green-50", "text-green-700", "В эксплуатации"),
+                    VehicleStatus.Repair => ("bg-amber-50", "text-amber-700", "В ремонте"),
+                    VehicleStatus.Decommissioned => ("bg-slate-100", "text-slate-700", "Списан"),
+                    _ => ("bg-slate-50", "text-slate-700", v.Status.ToString())
+                };
+                <tr class="hover:bg-slate-50">
+                    <td class="px-6 py-4 font-mono font-semibold">@v.GarageNumber</td>
+                    <td class="px-6 py-4 font-mono text-primary font-bold">@v.LicensePlate</td>
+                    <td class="px-6 py-4 text-sm">@v.Model?.Brand?.Name @v.Model?.Name</td>
+                    <td class="px-6 py-4 text-sm text-on-surface-variant">@v.Carrier?.ShortName</td>
+                    <td class="px-6 py-4 text-sm text-on-surface-variant">@v.ProductionYear</td>
+                    <td class="px-6 py-4 text-sm text-on-surface-variant">@v.OdometerKm.ToString("N0") км</td>
+                    <td class="px-6 py-4"><span class="@bg @txt text-xs font-semibold px-3 py-1 rounded-full">@ru</span></td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex justify-end gap-2">
+                            <a asp-action="Details" asp-route-id="@v.Id" class="p-2 text-primary hover:bg-blue-50 rounded-lg"><span class="material-symbols-outlined text-[20px]">visibility</span></a>
+                            @if (User.IsInRole(UserRoles.Administrator))
+                            {
+                                <a asp-action="Edit" asp-route-id="@v.Id" class="p-2 text-secondary hover:bg-green-50 rounded-lg"><span class="material-symbols-outlined text-[20px]">edit</span></a>
+                                <a asp-action="Delete" asp-route-id="@v.Id" class="p-2 text-error hover:bg-red-50 rounded-lg"><span class="material-symbols-outlined text-[20px]">delete</span></a>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,110 @@
+@model PermTransit.Models.Entities.Refueling
+@using Microsoft.AspNetCore.Mvc.Rendering
+@using PermTransit.Models.Enums
+
+<div class="bg-surface-container-lowest p-6 rounded-xl border border-slate-100 shadow-sm space-y-4 max-w-3xl">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="md:col-span-2">
+            <label asp-for="StationName" class="block text-sm font-semibold mb-1"></label>
+            <input asp-for="StationName" placeholder="например: Лукойл Бульвар Гагарина" class="w-full px-3 py-2 border border-outline-variant rounded-lg"/>
+            <span asp-validation-for="StationName" class="text-error text-xs"></span>
+        </div>
+        <div>
+            <label asp-for="RefueledAt" class="block text-sm font-semibold mb-1"></label>
+            <input asp-for="RefueledAt" type="datetime-local" class="w-full px-3 py-2 border border-outline-variant rounded-lg"/>
+            <span asp-validation-for="RefueledAt" class="text-error text-xs"></span>
+        </div>
+        <div>
+            <label asp-for="OdometerKm" class="block text-sm font-semibold mb-1"></label>
+            <input asp-for="OdometerKm" class="w-full px-3 py-2 border border-outline-variant rounded-lg"/>
+        </div>
+        <div>
+            <label asp-for="VehicleId" class="block text-sm font-semibold mb-1">Транспорт</label>
+            <select asp-for="VehicleId" asp-items="@((SelectList)ViewBag.VehicleId)" class="w-full px-3 py-2 border border-outline-variant rounded-lg">
+                <option value="">-- выберите --</option>
+            </select>
+            <span asp-validation-for="VehicleId" class="text-error text-xs"></span>
+        </div>
+        <div>
+            <label asp-for="DriverId" class="block text-sm font-semibold mb-1">Водитель</label>
+            @if (User.IsInRole(UserRoles.Driver) && !User.IsInRole(UserRoles.Administrator))
+            {
+                <select asp-for="DriverId" asp-items="@((SelectList)ViewBag.DriverId)" class="w-full px-3 py-2 border border-outline-variant rounded-lg bg-slate-50" disabled="disabled">
+                    <option value="">-- выберите --</option>
+                </select>
+                <input type="hidden" asp-for="DriverId"/>
+                <p class="text-xs text-outline mt-1">Заправка создаётся от вашего имени.</p>
+            }
+            else
+            {
+                <select asp-for="DriverId" asp-items="@((SelectList)ViewBag.DriverId)" class="w-full px-3 py-2 border border-outline-variant rounded-lg">
+                    <option value="">-- выберите --</option>
+                </select>
+            }
+            <span asp-validation-for="DriverId" class="text-error text-xs"></span>
+        </div>
+        <div class="md:col-span-2">
+            <label asp-for="TripId" class="block text-sm font-semibold mb-1">Рейс (необязательно)</label>
+            <select asp-for="TripId" asp-items="@((SelectList)ViewBag.TripId)" class="w-full px-3 py-2 border border-outline-variant rounded-lg">
+                <option value="">-- без привязки --</option>
+            </select>
+        </div>
+        <!-- Литры -->
+        <div>
+            <label class="block text-sm font-medium text-on-surface-variant mb-1">Литры</label>
+            <input name="Liters"
+                   type="text"
+                   value="@Model.Liters.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)"
+                   class="w-full px-3 py-2 border border-outline rounded-lg focus:ring-2 focus:ring-primary" />
+            <span asp-validation-for="Liters" class="text-error text-xs"></span>
+        </div>
+
+        <!-- Цена за литр -->
+        <div>
+            <label class="block text-sm font-medium text-on-surface-variant mb-1">Цена за литр, ₽</label>
+            <input name="PricePerLiter"
+                   type="text"
+                   value="@Model.PricePerLiter.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)"
+                   class="w-full px-3 py-2 border border-outline rounded-lg focus:ring-2 focus:ring-primary" />
+            <span asp-validation-for="PricePerLiter" class="text-error text-xs"></span>
+        </div>
+
+        <!-- Итого -->
+        <div class="md:col-span-2">
+            <label class="block text-sm font-semibold mb-1">Итого, ₽</label>
+            <input name="TotalCost"
+                   type="text"
+                   value="@(Model.TotalCost > 0 ? Model.TotalCost.ToString().Replace('.', ',') : "")"
+                   class="w-full px-3 py-2 border border-outline-variant rounded-lg" />
+            <p class="text-xs text-outline mt-1">Оставьте пустым — рассчитается автоматически.</p>
+        </div>
+
+        @* <script>
+            // Конвертируем запятую в точку ПЕРЕД отправкой формы
+            document.querySelector('form').addEventListener('submit', function(e) {
+                const litersInput = document.querySelector('input[name="Liters"]');
+                const priceInput = document.querySelector('input[name="PricePerLiter"]');
+                const totalInput = document.querySelector('input[name="TotalCost"]');
+
+                if (litersInput) litersInput.value = litersInput.value.replace(',', '.');
+                if (priceInput) priceInput.value = priceInput.value.replace(',', '.');
+                if (totalInput) totalInput.value = totalInput.value.replace(',', '.');
+            });
+
+            // При загрузке страницы: если в модели точка, показываем запятую
+            document.addEventListener('DOMContentLoaded', function() {
+                const inputs = document.querySelectorAll('input[type="text"]');
+                inputs.forEach(input => {
+                    if (input.name === 'Liters' || input.name === 'PricePerLiter' || input.name === 'TotalCost') {
+                        // Сохраняем оригинальное значение
+                        const originalValue = input.value;
+                        // Если есть точка, заменяем на запятую для отображения
+                        if (originalValue.includes('.')) {
+                            input.value = originalValue.replace('.', ',');
+                        }
+                    }
+                });
+            });
+        </script> *@
+    </div>
+</div>

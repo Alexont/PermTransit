@@ -1,0 +1,75 @@
+@model PermTransit.Models.Entities.VehicleModel
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+<div class="bg-surface-container-lowest p-6 rounded-xl border border-slate-100 shadow-sm space-y-4 max-w-2xl">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+            <label asp-for="VehicleBrandId" class="block text-sm font-semibold mb-1">Марка</label>
+            <select asp-for="VehicleBrandId" asp-items="@((SelectList)ViewBag.VehicleBrandId)" class="w-full px-3 py-2 border border-outline-variant">
+                <option value="">-- выберите --</option>
+            </select>
+            <span asp-validation-for="VehicleBrandId" class="text-error text-xs"></span>
+        </div>
+        <div>
+            <label asp-for="Name" class="block text-sm font-semibold mb-1">Модель</label>
+            <input asp-for="Name" class="w-full px-3 py-2 border border-outline-variant" placeholder="Напр. 5292.65" />
+            <span asp-validation-for="Name" class="text-error text-xs"></span>
+        </div>
+        <div>
+            <label class="block text-sm font-semibold mb-1">Общая вместимость (пасс.)</label>
+            <input name="Capacity"
+                   type="text"
+                   value="@(Model != null && Model.Capacity > 0 ? Model.Capacity.ToString() : "")"
+                   class="w-full px-3 py-2 border border-outline-variant" />
+            <span asp-validation-for="Capacity" class="text-error text-xs"></span>
+        </div>
+        <div>
+            <label class="block text-sm font-semibold mb-1">Мест для сидения</label>
+            <input name="SeatsCount"
+                   type="text"
+                   value="@(Model != null && Model.SeatsCount > 0 ? Model.SeatsCount.ToString() : "")"
+                   class="w-full px-3 py-2 border border-outline-variant" />
+            <span asp-validation-for="SeatsCount" class="text-error text-xs"></span>
+        </div>
+        <div>
+            <label asp-for="FuelType" class="block text-sm font-semibold mb-1">Тип топлива</label>
+            <select asp-for="FuelType" asp-items="Html.GetEnumSelectList<PermTransit.Models.Enums.FuelType>()" class="w-full px-3 py-2 border border-outline-variant"></select>
+            <span asp-validation-for="FuelType" class="text-error text-xs"></span>
+        </div>
+        <div>
+            <label id="normConsumptionLabel" class="block text-sm font-semibold mb-1">
+                @(Model.FuelType == PermTransit.Models.Enums.FuelType.Electric ? "Мощность, кВт" : "Норма расхода, л/100км")
+            </label>
+            <input name="NormConsumption"
+                   type="text"
+                   value="@(Model != null && Model.NormConsumption > 0 ? Model.NormConsumption.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',') : "")"
+                   class="w-full px-3 py-2 border border-outline-variant rounded-lg"
+                   placeholder="@(Model.FuelType == PermTransit.Models.Enums.FuelType.Electric ? "80.5" : "12.5")" />
+            <span asp-validation-for="NormConsumption" class="text-error text-xs"></span>
+        </div>
+
+        <script>
+            // Динамическое изменение подписи при смене типа топлива
+            document.addEventListener('DOMContentLoaded', function() {
+                const fuelTypeSelect = document.querySelector('select[name="FuelType"]');
+                const normLabel = document.getElementById('normConsumptionLabel');
+                const normInput = document.querySelector('input[name="NormConsumption"]');
+
+                if (fuelTypeSelect && normLabel && normInput) {
+                    fuelTypeSelect.addEventListener('change', function() {
+                        const fuelType = parseInt(this.value);
+
+                        // 3 = Electric (из enum FuelType)
+                        if (fuelType === 3) {
+                            normLabel.textContent = 'Мощность, кВт';
+                            normInput.placeholder = '80.5';
+                        } else {
+                            normLabel.textContent = 'Норма расхода, л/100км';
+                            normInput.placeholder = '12.5';
+                        }
+                    });
+                }
+            });
+        </script>
+    </div>
+</div>

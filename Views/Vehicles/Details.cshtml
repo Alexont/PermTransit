@@ -1,0 +1,61 @@
+@model PermTransit.Models.Entities.Vehicle
+@using PermTransit.Models.Enums
+@{ ViewData["Title"] = Model.LicensePlate; }
+
+<div class="mb-6 flex justify-between items-end">
+    <div>
+        <a asp-action="Index" class="text-outline hover:text-primary text-sm flex items-center gap-1 mb-2"><span class="material-symbols-outlined text-[18px]">arrow_back</span> К списку</a>
+        <h1 class="text-3xl font-extrabold text-on-background">@Model.LicensePlate</h1>
+        <p class="text-outline mt-1 font-medium">@Model.Model?.Brand?.Name @Model.Model?.Name · гараж №@Model.GarageNumber</p>
+    </div>
+    @if (User.IsInRole(UserRoles.Administrator))
+    {
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="flex items-center gap-2 px-4 py-2.5 bg-primary text-white rounded-lg font-semibold">
+            <span class="material-symbols-outlined text-[20px]">edit</span> Редактировать
+        </a>
+    }
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2 bg-surface-container-lowest p-6 rounded-xl border border-slate-100 shadow-sm">
+        <h2 class="text-lg font-bold mb-4">Реквизиты</h2>
+        <dl class="space-y-3 text-sm">
+            <div class="grid grid-cols-3 gap-4"><dt class="text-outline">Перевозчик</dt><dd class="col-span-2 font-semibold">@Model.Carrier?.ShortName</dd></div>
+            <div class="grid grid-cols-3 gap-4"><dt class="text-outline">Модель</dt><dd class="col-span-2">@Model.Model?.Brand?.Name @Model.Model?.Name</dd></div>
+            <div class="grid grid-cols-3 gap-4"><dt class="text-outline">VIN</dt><dd class="col-span-2 font-mono">@(Model.Vin ?? "—")</dd></div>
+            <div class="grid grid-cols-3 gap-4"><dt class="text-outline">Год выпуска</dt><dd class="col-span-2">@Model.ProductionYear</dd></div>
+            <div class="grid grid-cols-3 gap-4"><dt class="text-outline">Ввод в эксплуатацию</dt><dd class="col-span-2">@Model.CommissionDate?.ToString("dd.MM.yyyy")</dd></div>
+            <div class="grid grid-cols-3 gap-4"><dt class="text-outline">Пробег</dt><dd class="col-span-2">@Model.OdometerKm.ToString("N0") км</dd></div>
+            <div class="grid grid-cols-3 gap-4"><dt class="text-outline">СТС</dt><dd class="col-span-2">@Model.StsNumber</dd></div>
+            <div class="grid grid-cols-3 gap-4"><dt class="text-outline">ОСАГО</dt><dd class="col-span-2">@Model.InsuranceNumber до @Model.InsuranceExpiry?.ToString("dd.MM.yyyy")</dd></div>
+            <div class="grid grid-cols-3 gap-4"><dt class="text-outline">ТО до</dt><dd class="col-span-2">@Model.TechInspectionExpiry?.ToString("dd.MM.yyyy")</dd></div>
+        </dl>
+    </div>
+    <div class="space-y-4">
+        <div class="bg-surface-container-lowest p-6 rounded-xl border border-slate-100 shadow-sm">
+            <div class="text-sm text-outline font-medium mb-1">Статус</div>
+            @{
+                var (bg, txt, ru) = Model.Status switch
+                {
+                    VehicleStatus.Active => ("bg-green-50", "text-green-700", "В эксплуатации"),
+                    VehicleStatus.Repair => ("bg-amber-50", "text-amber-700", "В ремонте"),
+                    _ => ("bg-slate-100", "text-slate-700", "Списан")
+                };
+            }
+            <span class="@bg @txt text-sm font-semibold px-3 py-1.5 rounded-full">@ru</span>
+        </div>
+        <div class="bg-surface-container-lowest p-6 rounded-xl border border-slate-100 shadow-sm">
+            <div class="text-sm text-outline font-medium mb-1">Закреплённые водители</div>
+            @if (Model.Assignments.Any())
+            {
+                <ul class="space-y-1 mt-2 text-sm">
+                    @foreach (var a in Model.Assignments.Where(x => x.AssignedTo == null))
+                    {
+                        <li>@a.Driver?.FullName @(a.IsPrimary ? " (осн.)" : "")</li>
+                    }
+                </ul>
+            }
+            else { <div class="text-outline text-sm">нет</div> }
+        </div>
+    </div>
+</div>

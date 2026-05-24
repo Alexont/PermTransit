@@ -1,0 +1,34 @@
+@model PermTransit.Models.Entities.VehicleBrand
+@{ ViewData["Title"] = "Удалить марку"; var hasDeps = Model.Models.Any(); }
+<div class="mb-6">
+    <a asp-action="Index" class="text-outline hover:text-primary text-sm flex items-center gap-1 mb-2">
+        <span class="material-symbols-outlined text-[18px]">arrow_back</span> К списку
+    </a>
+    <h1 class="text-3xl font-extrabold text-on-background">Удаление марки</h1>
+</div>
+<div class="max-w-xl bg-surface-container-lowest p-6 rounded-xl border border-error/30 shadow-sm">
+    <div class="flex items-start gap-4 mb-4">
+        <div class="p-3 bg-error-container rounded-lg">
+            <span class="material-symbols-outlined text-error">warning</span>
+        </div>
+        <div>
+            <h2 class="text-lg font-bold">Подтвердите удаление</h2>
+            <p class="text-outline text-sm mt-1">Вы собираетесь удалить марку «@Model.Name».</p>
+        </div>
+    </div>
+    @if (hasDeps)
+    {
+        <div class="p-4 bg-error-container rounded-lg mb-4 text-sm">
+            Невозможно удалить: у марки @Model.Models.Count моделей. Сначала удалите модели.
+        </div>
+    }
+    <form asp-action="Delete" method="post" class="flex gap-3">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id"/>
+        <button type="submit" disabled="@(hasDeps ? "disabled" : null)"
+                class="flex items-center gap-2 px-6 py-2.5 bg-error text-white rounded-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed">
+            <span class="material-symbols-outlined text-[20px]">delete</span> Удалить
+        </button>
+        <a asp-action="Index" class="px-6 py-2.5 bg-surface-container border border-outline-variant rounded-lg font-semibold">Отмена</a>
+    </form>
+</div>

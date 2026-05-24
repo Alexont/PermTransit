@@ -1,0 +1,312 @@
+﻿@model PermTransit.Models.Entities.Route
+@{
+    ViewData["Title"] = "Редактирование остановок: " + Model.Name;
+}
+
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+<div class="p-6 bg-surface-container-lowest min-h-screen">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <a asp-action="Index" class="text-primary hover:underline mb-2 inline-block font-medium">← Назад к списку маршрутов</a>
+            <h1 class="text-2xl font-bold text-on-surface">Редактирование остановок</h1>
+            <p class="text-sm text-outline">Маршрут №@Model.Number: @Model.Name</p>
+        </div>
+        <div class="flex gap-3">
+            <button onclick="clearAllStops()" class="px-4 py-2 bg-red-50 text-error rounded-lg hover:bg-red-100 font-medium transition">🗑 Очистить все</button>
+            <button onclick="saveStops()" class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark font-semibold shadow-lg shadow-primary/20 transition">💾 Сохранить</button>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Контейнер карты -->
+        <div class="lg:col-span-2">
+            <!-- Важно: Leaflet требует явную высоту -->
+            <div id="map" style="height: 600px; width: 100%; border-radius: 16px; border: 2px solid #e2e8f0; overflow: hidden;"></div>
+            <p class="text-xs text-outline mt-3 flex items-center gap-2">
+                <span>💡</span> Кликните по карте для добавления остановки. Сразу появится окно для ввода названия.
+            </p>
+        </div>
+
+        <!-- Список остановок -->
+        <div class="lg:col-span-1 bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col" style="height: 600px;">
+            <h2 class="text-lg font-bold text-on-surface mb-4">
+                Остановки маршрута <span id="stopsCount" class="text-sm font-normal text-outline ml-1">(0)</span>
+            </h2>
+            <div id="stopsList" class="flex-1 overflow-y-auto space-y-2 pr-1 custom-scrollbar">
+                <div class="text-center text-gray-400 py-12">
+                    <span class="text-4xl block mb-2">🗺️</span>
+                    Нет остановок.<br>Кликните по карте, чтобы добавить.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно редактирования названия -->
+<div id="editModal" class="hidden fixed inset-0 bg-black/50 z-[2000] flex items-center justify-center backdrop-blur-sm">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 transform transition-all">
+        <h3 class="text-xl font-bold text-on-surface mb-4">Название остановки</h3>
+
+        <div class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-on-surface-variant mb-1">
+                    Введите название (например, "ул. Ленина")
+                </label>
+                <input type="text" id="stopNameInput"
+                       class="w-full px-3 py-2 border border-outline rounded-lg focus:ring-2 focus:ring-primary focus:border-primary text-on-surface"
+                       placeholder="Название остановки...">
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-medium text-outline mb-1">Широта</label>
+                    <input type="text" id="stopLatInput" readonly class="w-full px-2 py-1 bg-slate-50 border border-slate-200 rounded text-xs text-gray-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-outline mb-1">Долгота</label>
+                    <input type="text" id="stopLngInput" readonly class="w-full px-2 py-1 bg-slate-50 border border-slate-200 rounded text-xs text-gray-500">
+                </div>
+            </div>
+        </div>
+
+        <div class="flex gap-3 mt-6">
+            <button onclick="cancelNewStop()"
+                    class="flex-1 px-4 py-2 border border-outline rounded-lg hover:bg-surface font-medium text-error">
+                Отмена / Удалить
+            </button>
+            <button onclick="confirmEditStop()"
+                    class="flex-1 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark font-medium shadow-md">
+                OK
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+@section Scripts {
+    <script>
+        let map, stops = [], markers = [], routeLine = null;
+        let editingIndex = -1; // Индекс редактируемой остановки
+        const routeId = @Model.Id;
+
+        function initMap() {
+            try {
+                map = L.map('map').setView([58.0105, 56.2502], 13);
+
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap contributors',
+                    maxZoom: 19
+                }).addTo(map);
+
+                // При клике добавляем остановку
+                map.on('click', e => addStop(e.latlng));
+
+                // Загрузка существующих остановок из БД
+        @if (Model.Stops != null && Model.Stops.Any())
+        {
+            var stopsJson = System.Text.Json.JsonSerializer.Serialize(
+                Model.Stops.OrderBy(s => s.OrderIndex).Select(s => new
+                {
+                    lat = (double)s.Latitude,
+                    lng = (double)s.Longitude,
+                    name = s.Name ?? ""
+                })
+            );
+            <text>
+                        const existingStops = @Html.Raw(stopsJson);
+                        existingStops.forEach(s => addStop(L.latLng(s.lat, s.lng), s.name, false));
+
+                        setTimeout(() => {
+                            if (stops.length > 0) {
+                                map.fitBounds(L.latLngBounds(stops), { padding: [50, 50] });
+                            }
+                            map.invalidateSize();
+                        }, 200);
+            </text>
+        }
+
+                setTimeout(() => map.invalidateSize(), 300);
+            } catch (err) {
+                console.error("Leaflet Error:", err);
+            }
+        }
+
+        // Функция добавления остановки
+        function addStop(latlng, name = null, focus = true) {
+            const num = stops.length + 1;
+
+            // 🔑 Логика: Если имя не передано (name === null), значит это новая точка от клика
+            const isTemp = (name === null);
+            const stopName = name || `Остановка ${num}`;
+
+            const marker = L.marker(latlng, { draggable: true }).addTo(map);
+            marker.bindPopup(`<b>${stopName}</b>`);
+
+            marker.on('dragend', function(e) {
+                const idx = markers.indexOf(marker);
+                if (idx !== -1) {
+                    stops[idx] = e.target.getLatLng();
+                    updateList();
+                    drawLine();
+                }
+            });
+
+            markers.push(marker);
+            stops.push(latlng);
+            stops[stops.length - 1].name = stopName;
+
+            const currentIndex = stops.length - 1;
+            updateList();
+            drawLine();
+            if (focus) map.panTo(latlng);
+
+            // 🔑 FIX: Если это новая остановка (без имени), сразу открываем окно редактирования
+            if (isTemp) {
+                openEditModal(currentIndex);
+            }
+        }
+
+        function drawLine() {
+            if (routeLine) map.removeLayer(routeLine);
+            if (stops.length > 1) {
+                routeLine = L.polyline(stops, {
+                    color: '#1E88E5', weight: 4, opacity: 0.7, dashArray: '8, 8'
+                }).addTo(map);
+            }
+        }
+
+        function updateList() {
+            const listEl = document.getElementById('stopsList');
+            document.getElementById('stopsCount').textContent = `(${stops.length})`;
+
+            if (stops.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center text-gray-400 py-12">
+                        <span class="text-4xl block mb-2">🗺️</span>
+                        Нет остановок.<br>Кликните по карте, чтобы добавить.
+                    </div>`;
+                return;
+            }
+
+            listEl.innerHTML = stops.map((s, i) => `
+                <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-lg border border-slate-200 hover:border-primary transition cursor-pointer" onclick="focusStop(${i})">
+                    <span class="w-7 h-7 bg-primary text-white rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0">${i + 1}</span>
+                    <div class="flex-1 min-w-0">
+                        <div class="text-sm font-medium text-on-surface truncate">${s.name}</div>
+                        <div class="text-xs text-gray-500 font-mono">${s.lat.toFixed(5)}, ${s.lng.toFixed(5)}</div>
+                    </div>
+                    <button onclick="event.stopPropagation(); removeStop(${i})" class="text-gray-400 hover:text-red-500 p-1.5 hover:bg-red-50 rounded transition" title="Удалить">✕</button>
+                </div>
+            `).join('');
+        }
+
+        function focusStop(index) {
+            map.setView(stops[index], 16);
+            markers[index].openPopup();
+        }
+
+        function removeStop(index) {
+            if (!confirm(`Удалить остановку #${index + 1}?`)) return;
+            map.removeLayer(markers[index]);
+            stops.splice(index, 1);
+            markers.splice(index, 1);
+            updateList();
+            drawLine();
+        }
+
+        function clearAllStops() {
+            if (stops.length === 0 || !confirm('Удалить ВСЕ остановки маршрута?')) return;
+            markers.forEach(m => map.removeLayer(m));
+            stops = []; markers = []; routeLine = null;
+            updateList();
+        }
+
+        // --- Логика Модального окна ---
+
+        function openEditModal(index) {
+            editingIndex = index;
+            const stop = stops[index];
+
+            document.getElementById('stopNameInput').value = stop.name;
+            document.getElementById('stopLatInput').value = stop.lat.toFixed(6);
+            document.getElementById('stopLngInput').value = stop.lng.toFixed(6);
+
+            document.getElementById('editModal').classList.remove('hidden');
+            // Фокус на поле ввода
+            setTimeout(() => document.getElementById('stopNameInput').focus(), 100);
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').classList.add('hidden');
+            editingIndex = -1;
+        }
+
+        // Если нажали "Отмена" при создании новой точки - удаляем её
+        function cancelNewStop() {
+            if (editingIndex !== -1) {
+                // Если мы удаляем только что созданную точку (у которой temp имя)
+                // Можно просто удалить её
+                 if (stops[editingIndex].name.startsWith("Остановка ")) {
+                     removeStop(editingIndex);
+                 }
+            }
+            closeEditModal();
+        }
+
+        function confirmEditStop() {
+            if (editingIndex === -1) return;
+
+            const newName = document.getElementById('stopNameInput').value.trim();
+            if (newName) {
+                stops[editingIndex].name = newName;
+                markers[editingIndex].setPopupContent(`<b>${newName}</b>`);
+                updateList();
+            }
+
+            closeEditModal();
+        }
+
+        async function saveStops() {
+            if (stops.length < 2) return alert('⚠️ Добавьте минимум 2 остановки!');
+
+            const payload = {
+                id: routeId,
+                stops: stops.map((s, i) => ({
+                    latitude: s.lat,
+                    longitude: s.lng,
+                    name: s.name,
+                    order: i + 1
+                }))
+            };
+
+            const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+
+            try {
+                const res = await fetch('/Routes/SaveStops', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': token
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (res.ok) {
+                    alert('✅ Маршрут успешно сохранён!');
+                    window.location.href = '/Routes/Index';
+                } else {
+                    alert('❌ Ошибка сервера: ' + await res.text());
+                }
+            } catch (err) {
+                console.error(err);
+                alert('❌ Ошибка сети. Проверьте консоль (F12).');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', initMap);
+    </script>
+}

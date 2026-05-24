@@ -1,0 +1,155 @@
+@model IEnumerable<PermTransit.Models.Entities.Driver>
+@using PermTransit.Models.Enums
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{ ViewData["Title"] = "Водители"; }
+
+<div class="flex justify-between items-end mb-6">
+    <div>
+        <h1 class="text-3xl font-extrabold text-on-background">Реестр водителей</h1>
+        <p class="text-outline mt-1 font-medium">Всего: @Model.Count()</p>
+    </div>
+    @if (User.IsInRole(UserRoles.Administrator))
+    {
+        <a asp-action="Create" class="flex items-center gap-2 px-4 py-2.5 bg-primary text-white rounded-lg font-semibold shadow-lg shadow-primary/20">
+            <span class="material-symbols-outlined text-[20px]">add</span> Новый водитель
+        </a>
+    }
+</div>
+
+<form method="get" class="mb-6 flex flex-wrap gap-3">
+    <div class="relative flex-1 min-w-[200px] max-w-md">
+        <input type="text" name="search" value="@ViewBag.Search" placeholder="Поиск по ФИО или номеру в/у..." class="w-full pl-10 pr-4 py-2 rounded-lg border border-outline-variant"/>
+        <span class="material-symbols-outlined absolute left-3 top-2 text-outline text-lg">search</span>
+    </div>
+    <select name="status" class="px-3 py-2 rounded-lg border border-outline-variant text-sm">
+        <option value="">Все статусы</option>
+        @foreach (var s in Enum.GetValues<DriverStatus>())
+        {
+            <option value="@((int)s)" selected="@(ViewBag.Status != null && (DriverStatus)ViewBag.Status == s)">@s</option>
+        }
+    </select>
+    <select name="carrierId" class="px-3 py-2 rounded-lg border border-outline-variant text-sm">
+        <option value="">Все перевозчики</option>
+        @foreach (var c in (SelectList)ViewBag.Carriers)
+        {
+            <option value="@c.Value" selected="@c.Selected">@c.Text</option>
+        }
+    </select>
+    <button type="submit" class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-semibold">Применить</button>
+</form>
+
+<div class="bg-surface-container-lowest rounded-xl border border-slate-100 shadow-sm overflow-x-auto">
+    <table class="w-full min-w-[900px]">
+        <thead class="bg-slate-50 text-outline text-xs uppercase">
+            <tr>
+                <th class="px-4 py-3 text-left max-w-[250px]">
+                    <a asp-action="Index" asp-route-sortBy="fullname" asp-route-sortOrder="@(ViewBag.SortBy == "fullname" && ViewBag.SortOrder == "asc" ? "desc" : "asc")"
+                       asp-route-search="@ViewBag.Search" asp-route-status="@ViewBag.Status" asp-route-carrierId="@ViewBag.CarrierId"
+                       class="flex items-center gap-1 hover:text-primary font-bold cursor-pointer select-none">
+                        ФИО
+                        @if (ViewBag.SortBy == "fullname")
+                        {
+                            <span class="text-primary">@(ViewBag.SortOrder == "asc" ? "▲" : "▼")</span>
+                        }
+                    </a>
+                </th>
+                <th class="px-4 py-3 text-left">
+                    <a asp-action="Index" asp-route-sortBy="personnelnumber" asp-route-sortOrder="@(ViewBag.SortBy == "personnelnumber" && ViewBag.SortOrder == "asc" ? "desc" : "asc")"
+                       asp-route-search="@ViewBag.Search" asp-route-status="@ViewBag.Status" asp-route-carrierId="@ViewBag.CarrierId"
+                       class="flex items-center gap-1 hover:text-primary font-bold cursor-pointer select-none">
+                        Табельный
+                        @if (ViewBag.SortBy == "personnelnumber")
+                        {
+                            <span class="text-primary">@(ViewBag.SortOrder == "asc" ? "▲" : "▼")</span>
+                        }
+                    </a>
+                </th>
+                <th class="px-4 py-3 text-left">
+                    <a asp-action="Index" asp-route-sortBy="licensenumber" asp-route-sortOrder="@(ViewBag.SortBy == "licensenumber" && ViewBag.SortOrder == "asc" ? "desc" : "asc")"
+                       asp-route-search="@ViewBag.Search" asp-route-status="@ViewBag.Status" asp-route-carrierId="@ViewBag.CarrierId"
+                       class="flex items-center gap-1 hover:text-primary font-bold cursor-pointer select-none">
+                        В/У
+                        @if (ViewBag.SortBy == "licensenumber")
+                        {
+                            <span class="text-primary">@(ViewBag.SortOrder == "asc" ? "▲" : "▼")</span>
+                        }
+                    </a>
+                </th>
+                <th class="px-4 py-3 text-left">
+                    <a asp-action="Index" asp-route-sortBy="experience" asp-route-sortOrder="@(ViewBag.SortBy == "experience" && ViewBag.SortOrder == "asc" ? "desc" : "asc")"
+                       asp-route-search="@ViewBag.Search" asp-route-status="@ViewBag.Status" asp-route-carrierId="@ViewBag.CarrierId"
+                       class="flex items-center gap-1 hover:text-primary font-bold cursor-pointer select-none">
+                        Стаж
+                        @if (ViewBag.SortBy == "experience")
+                        {
+                            <span class="text-primary">@(ViewBag.SortOrder == "asc" ? "▲" : "▼")</span>
+                        }
+                    </a>
+                </th>
+                <th class="px-4 py-3 text-left">
+                    <a asp-action="Index" asp-route-sortBy="carrier" asp-route-sortOrder="@(ViewBag.SortBy == "carrier" && ViewBag.SortOrder == "asc" ? "desc" : "asc")"
+                       asp-route-search="@ViewBag.Search" asp-route-status="@ViewBag.Status" asp-route-carrierId="@ViewBag.CarrierId"
+                       class="flex items-center gap-1 hover:text-primary font-bold cursor-pointer select-none">
+                        Перевозчик
+                        @if (ViewBag.SortBy == "carrier")
+                        {
+                            <span class="text-primary">@(ViewBag.SortOrder == "asc" ? "▲" : "▼")</span>
+                        }
+                    </a>
+                </th>
+                <th class="px-4 py-3 text-left">
+                    <a asp-action="Index" asp-route-sortBy="status" asp-route-sortOrder="@(ViewBag.SortBy == "status" && ViewBag.SortOrder == "asc" ? "desc" : "asc")"
+                       asp-route-search="@ViewBag.Search" asp-route-status="@ViewBag.Status" asp-route-carrierId="@ViewBag.CarrierId"
+                       class="flex items-center gap-1 hover:text-primary font-bold cursor-pointer select-none">
+                        Статус
+                        @if (ViewBag.SortBy == "status")
+                        {
+                            <span class="text-primary">@(ViewBag.SortOrder == "asc" ? "▲" : "▼")</span>
+                        }
+                    </a>
+                </th>
+                <th class="px-4 py-3 text-right">Действия</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+            @foreach (var d in Model)
+            {
+                var (bg, txt, ru) = d.Status switch
+                {
+                    DriverStatus.Active => ("bg-green-50", "text-green-700", "Работает"),
+                    DriverStatus.OnVacation => ("bg-blue-50", "text-blue-700", "В отпуске"),
+                    DriverStatus.Sick => ("bg-amber-50", "text-amber-700", "Болен"),
+                    DriverStatus.Fired => ("bg-slate-100", "text-slate-700", "Уволен"),
+                    _ => ("bg-slate-50", "text-slate-700", d.Status.ToString())
+                };
+                <tr class="hover:bg-slate-50">
+                    <td class="px-6 py-4 font-semibold max-w-[250px] truncate" title="@d.FullName">
+                        @d.FullName
+                    </td>
+                    <td class="px-6 py-4">
+                        <span class="inline-block bg-slate-800 text-white text-xs font-mono font-semibold px-2.5 py-1 rounded tracking-wide">@d.PersonnelNumber</span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <span class="inline-flex items-center gap-1.5 bg-slate-800 text-white text-xs font-mono font-semibold px-2.5 py-1 rounded tracking-wide">
+                            @d.LicenseNumber
+                            <span class="bg-white/25 text-[10px] px-1.5 py-0.5 rounded">@d.LicenseCategory</span>
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-on-surface-variant">@d.Experience лет</td>
+                    <td class="px-6 py-4 text-sm text-on-surface-variant">@d.Carrier?.ShortName</td>
+                    <td class="px-6 py-4"><span class="@bg @txt text-xs font-semibold px-3 py-1 rounded-full">@ru</span></td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex justify-end gap-2">
+                            <a asp-action="Details" asp-route-id="@d.Id" class="p-2 text-primary hover:bg-blue-50 rounded-lg"><span class="material-symbols-outlined text-[20px]">visibility</span></a>
+                            @if (User.IsInRole(UserRoles.Administrator))
+                            {
+                                <a asp-action="Edit" asp-route-id="@d.Id" class="p-2 text-secondary hover:bg-green-50 rounded-lg"><span class="material-symbols-outlined text-[20px]">edit</span></a>
+                                <a asp-action="Delete" asp-route-id="@d.Id" class="p-2 text-error hover:bg-red-50 rounded-lg"><span class="material-symbols-outlined text-[20px]">delete</span></a>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,70 @@
+@model IEnumerable<PermTransit.Models.Entities.Route>
+@using PermTransit.Models.Enums
+@{ ViewData["Title"] = "Маршруты"; }
+
+<div class="flex justify-between items-end mb-6">
+    <div>
+        <h1 class="text-3xl font-extrabold text-on-background">Маршруты</h1>
+        <p class="text-outline mt-1 font-medium">Всего: @Model.Count()</p>
+    </div>
+    @if (User.IsInRole(UserRoles.Administrator))
+    {
+        <a asp-action="Create" class="flex items-center gap-2 px-4 py-2.5 bg-primary text-white rounded-lg font-semibold shadow-lg shadow-primary/20">
+            <span class="material-symbols-outlined text-[20px]">add</span> Новый маршрут
+        </a>
+    }
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    @foreach (var r in Model)
+    {
+        <div class="bg-surface-container-lowest p-5 rounded-xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow">
+            <div class="flex items-start justify-between mb-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-primary to-primary-container flex items-center justify-center text-white font-extrabold text-lg">
+                        @r.Number
+                    </div>
+                    <div>
+                        <div class="font-bold text-on-surface">@r.Name</div>
+                        <div class="text-xs text-outline">@r.Carrier?.ShortName</div>
+                    </div>
+                </div>
+                @if (r.IsActive)
+                {
+                    <span class="bg-green-50 text-green-700 text-[10px] font-bold px-2 py-1 rounded">АКТИВЕН</span>
+                }
+                else
+                {
+                    <span class="bg-slate-100 text-slate-600 text-[10px] font-bold px-2 py-1 rounded">ОТКЛЮЧЁН</span>
+                }
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-xs text-outline mb-3 pt-3 border-t border-slate-100">
+                <div>
+                    <div class="font-bold text-on-surface text-sm">@r.LengthKm км</div>
+                    <div>Длина</div>
+                </div>
+                <div>
+                    <div class="font-bold text-on-surface text-sm">@r.EstimatedDurationMin мин</div>
+                    <div>Время</div>
+                </div>
+                <div>
+                    <div class="font-bold text-on-surface text-sm">@r.Stops.Count</div>
+                    <div>Остановок</div>
+                </div>
+            </div>
+            <div class="flex gap-2 pt-3 border-t border-slate-100">
+                <a asp-action="Details" asp-route-id="@r.Id" class="flex-1 text-center px-3 py-2 bg-blue-50 text-primary rounded-lg text-sm font-semibold hover:bg-blue-100">Подробнее</a>
+                @if (User.IsInRole(UserRoles.Administrator))
+                {
+                    <a asp-action="Edit" asp-route-id="@r.Id" class="p-2 text-secondary hover:bg-green-50 rounded-lg"><span class="material-symbols-outlined text-[20px]">edit</span></a>
+                    <a asp-action="Delete" asp-route-id="@r.Id" class="p-2 text-error hover:bg-red-50 rounded-lg"><span class="material-symbols-outlined text-[20px]">delete</span></a>
+                    <a asp-action="AddStops" asp-route-id="@r.Id"
+                       class="p-2 bg-blue-50 text-primary hover:bg-blue-100 rounded-lg"
+                       title="Редактировать остановки на карте">
+                        <span class="material-symbols-outlined text-[20px]">map</span>
+                    </a>
+                }
+            </div>
+        </div>
+    }
+</div>

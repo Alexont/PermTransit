@@ -1,0 +1,56 @@
+@model PermTransit.Models.Entities.Carrier
+
+<div class="bg-surface-container-lowest p-6 rounded-xl border border-slate-100 shadow-sm space-y-4">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="md:col-span-2">
+            <label asp-for="Name" class="block text-sm font-semibold text-on-surface mb-1"></label>
+            <input asp-for="Name" class="w-full px-3 py-2 border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary"/>
+            <span asp-validation-for="Name" class="text-error text-xs mt-1 block"></span>
+        </div>
+        <div>
+            <label asp-for="ShortName" class="block text-sm font-semibold text-on-surface mb-1"></label>
+            <input asp-for="ShortName" class="w-full px-3 py-2 border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary"/>
+            <span asp-validation-for="ShortName" class="text-error text-xs mt-1 block"></span>
+        </div>
+        <div>
+            <label asp-for="DirectorName" class="block text-sm font-semibold text-on-surface mb-1"></label>
+            <input asp-for="DirectorName" class="w-full px-3 py-2 border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary"/>
+            <span asp-validation-for="DirectorName" class="text-error text-xs mt-1 block"></span>
+        </div>
+        <div>
+            <label asp-for="Inn" class="block text-sm font-semibold text-on-surface mb-1"></label>
+            <input asp-for="Inn" class="w-full px-3 py-2 border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary font-mono"/>
+            <span asp-validation-for="Inn" class="text-error text-xs mt-1 block"></span>
+        </div>
+        <div>
+            <label asp-for="Kpp" class="block text-sm font-semibold text-on-surface mb-1"></label>
+            <input asp-for="Kpp" class="w-full px-3 py-2 border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary font-mono"/>
+            <span asp-validation-for="Kpp" class="text-error text-xs mt-1 block"></span>
+        </div>
+        <div class="md:col-span-2">
+            <label asp-for="Address" class="block text-sm font-semibold text-on-surface mb-1"></label>
+            <input asp-for="Address" class="w-full px-3 py-2 border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary"/>
+            <span asp-validation-for="Address" class="text-error text-xs mt-1 block"></span>
+        </div>
+        <div>
+            <label asp-for="Phone" class="block text-sm font-semibold text-on-surface mb-1"></label>
+            <input asp-for="Phone" class="w-full px-3 py-2 border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary"/>
+            <span asp-validation-for="Phone" class="text-error text-xs mt-1 block"></span>
+        </div>
+        <div>
+            <label asp-for="Email" class="block text-sm font-semibold text-on-surface mb-1"></label>
+            <input asp-for="Email" class="w-full px-3 py-2 border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary"/>
+            <span asp-validation-for="Email" class="text-error text-xs mt-1 block"></span>
+        </div>
+        <div>
+            <label asp-for="ContractNumber" class="block text-sm font-semibold text-on-surface mb-1"></label>
+            <input asp-for="ContractNumber" class="w-full px-3 py-2 border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary"/>
+            <span asp-validation-for="ContractNumber" class="text-error text-xs mt-1 block"></span>
+        </div>
+        <div>
+            <label asp-for="ContractDate" class="block text-sm font-semibold text-on-surface mb-1"></label>
+            <input asp-for="ContractDate" type="date" class="w-full px-3 py-2 border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary"/>
+            <span asp-validation-for="ContractDate" class="text-error text-xs mt-1 block"></span>
+        </div>
+    </div>
+</div>

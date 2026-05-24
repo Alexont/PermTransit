@@ -1,0 +1,68 @@
+@model PermTransit.Models.Entities.Driver
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+<div class="bg-surface-container-lowest p-6 rounded-xl border border-slate-100 shadow-sm space-y-4 max-w-4xl">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="md:col-span-2">
+            <label asp-for="FullName" class="block text-sm font-semibold mb-1"></label>
+            <input asp-for="FullName" class="w-full px-3 py-2 border border-outline-variant"/>
+            <span asp-validation-for="FullName" class="text-error text-xs"></span>
+        </div>
+        <div>
+            <label asp-for="BirthDate" class="block text-sm font-semibold mb-1"></label>
+            <input asp-for="BirthDate" type="date" class="w-full px-3 py-2 border border-outline-variant"/>
+            <span asp-validation-for="BirthDate" class="text-error text-xs"></span>
+        </div>
+        <div>
+            <label asp-for="Phone" class="block text-sm font-semibold mb-1"></label>
+            <input asp-for="Phone" class="w-full px-3 py-2 border border-outline-variant"/>
+        </div>
+        <div>
+            <label asp-for="PersonnelNumber" class="block text-sm font-semibold mb-1"></label>
+            <input asp-for="PersonnelNumber" class="w-full px-3 py-2 border border-outline-variant"/>
+        </div>
+        <div>
+            <label asp-for="PassportNumber" class="block text-sm font-semibold mb-1"></label>
+            <input asp-for="PassportNumber" class="w-full px-3 py-2 border border-outline-variant"/>
+        </div>
+        <div>
+            <label asp-for="LicenseNumber" class="block text-sm font-semibold mb-1"></label>
+            <input asp-for="LicenseNumber" class="w-full px-3 py-2 border border-outline-variant font-mono"/>
+            <span asp-validation-for="LicenseNumber" class="text-error text-xs"></span>
+        </div>
+        <div>
+            <label asp-for="LicenseCategory" class="block text-sm font-semibold mb-1"></label>
+            <select asp-for="LicenseCategory" asp-items="@((SelectList)ViewBag.LicenseCategories)" class="w-full px-3 py-2 border border-outline-variant">
+                <option value="">-- выберите категорию --</option>
+            </select>
+            <span asp-validation-for="LicenseCategory" class="text-error text-xs"></span>
+        </div>
+        <div>
+            <label asp-for="LicenseIssueDate" class="block text-sm font-semibold mb-1"></label>
+            <input asp-for="LicenseIssueDate" type="date" class="w-full px-3 py-2 border border-outline-variant"/>
+        </div>
+        <div>
+            <label asp-for="LicenseExpiryDate" class="block text-sm font-semibold mb-1"></label>
+            <input asp-for="LicenseExpiryDate" type="date" class="w-full px-3 py-2 border border-outline-variant"/>
+        </div>
+        <div>
+            <label asp-for="HireDate" class="block text-sm font-semibold mb-1"></label>
+            <input asp-for="HireDate" type="date" class="w-full px-3 py-2 border border-outline-variant"/>
+        </div>
+        <div>
+            <label asp-for="Experience" class="block text-sm font-semibold mb-1"></label>
+            <input asp-for="Experience" class="w-full px-3 py-2 border border-outline-variant"/>
+        </div>
+        <div>
+            <label asp-for="CarrierId" class="block text-sm font-semibold mb-1">Перевозчик</label>
+            <select asp-for="CarrierId" asp-items="@((SelectList)ViewBag.CarrierId)" class="w-full px-3 py-2 border border-outline-variant">
+                <option value="">-- выберите --</option>
+            </select>
+            <span asp-validation-for="CarrierId" class="text-error text-xs"></span>
+        </div>
+        <div>
+            <label asp-for="Status" class="block text-sm font-semibold mb-1"></label>
+            <select asp-for="Status" asp-items="Html.GetEnumSelectList<PermTransit.Models.Enums.DriverStatus>()" class="w-full px-3 py-2 border border-outline-variant"></select>
+        </div>
+    </div>
+</div>

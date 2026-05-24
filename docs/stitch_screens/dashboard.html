@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+
+<html class="light" lang="ru"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "primary-container": "#1275e2",
+                    "background": "#f9f9ff",
+                    "surface": "#f9f9ff",
+                    "outline": "#717785",
+                    "surface-container-highest": "#e0e2eb",
+                    "on-primary-container": "#000512",
+                    "tertiary-fixed": "#ffdbc9",
+                    "secondary-fixed-dim": "#81db7e",
+                    "surface-container-lowest": "#ffffff",
+                    "on-error": "#ffffff",
+                    "on-tertiary-container": "#0d0300",
+                    "on-primary-fixed-variant": "#00458d",
+                    "error": "#ba1a1a",
+                    "inverse-on-surface": "#eef0fa",
+                    "on-error-container": "#93000a",
+                    "secondary-fixed": "#9df897",
+                    "secondary": "#0d6e20",
+                    "inverse-surface": "#2d3037",
+                    "on-primary": "#ffffff",
+                    "surface-variant": "#e0e2eb",
+                    "on-tertiary": "#ffffff",
+                    "surface-dim": "#d7dae3",
+                    "tertiary-fixed-dim": "#ffb68c",
+                    "primary": "#005cb8",
+                    "primary-fixed": "#d6e3ff",
+                    "on-surface-variant": "#414753",
+                    "surface-container-low": "#f1f3fc",
+                    "tertiary-container": "#c05900",
+                    "secondary-container": "#9df897",
+                    "primary-fixed-dim": "#aac7ff",
+                    "on-secondary-fixed": "#002204",
+                    "surface-container-high": "#e6e8f1",
+                    "on-background": "#181c22",
+                    "on-surface": "#181c22",
+                    "outline-variant": "#c1c6d5",
+                    "on-primary-fixed": "#001b3e",
+                    "on-tertiary-fixed": "#321200",
+                    "tertiary": "#9a4600",
+                    "surface-tint": "#005db8",
+                    "on-secondary-fixed-variant": "#005313",
+                    "inverse-primary": "#aac7ff",
+                    "error-container": "#ffdad6",
+                    "surface-bright": "#f9f9ff",
+                    "on-secondary-container": "#187425",
+                    "on-tertiary-fixed-variant": "#763400",
+                    "surface-container": "#ebedf7",
+                    "on-secondary": "#ffffff"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "fontFamily": {
+                    "headline": ["Inter"],
+                    "body": ["Inter"],
+                    "label": ["Inter"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+<!-- TopNavBar -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-6 h-16 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-sm">
+<div class="flex items-center gap-4">
+<span class="text-xl font-bold text-blue-700 dark:text-blue-500">Учет рейсов Перми</span>
+</div>
+<div class="flex items-center gap-6">
+<div class="relative hidden md:block">
+<input class="pl-10 pr-4 py-2 rounded-lg bg-surface-container border-none text-sm w-80 focus:ring-2 focus:ring-primary" placeholder="Поиск рейса или водителя..." type="text"/>
+<span class="material-symbols-outlined absolute left-3 top-2 text-outline text-lg">search</span>
+</div>
+<div class="flex items-center gap-3">
+<div class="text-right">
+<div class="text-sm font-semibold text-slate-900 dark:text-slate-100">И. И. Иванов (Диспетчер)</div>
+<div class="text-xs text-outline">Пермьгортранс • ID 4402</div>
+</div>
+<img alt="Аватар диспетчера" class="w-10 h-10 rounded-full border-2 border-primary-fixed" data-alt="Professional corporate headshot of a middle-aged male transit dispatcher with a friendly expression in a clean studio setting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCkFQvKPZIui-gMTGqO8eyx_em_lkuiL6RsDRQiew8anso5FnimUHS_6laaNtMLzkQrlBTi40zsZnp19cLamb3L333oPmcJLosu6WazXe8i1DPqqtd-Tj7zWUKH2KWV6A02BAwXLV6bZy8JnUXjyRBIMfVhrCCD03KAexLFeOZhiaw6PCNJajajxfKqX3PMlwxD3jRv47PEmNt68MjQ6WT1Z3SVFwTZ1aY1ZTn-ewLANPpVR2A6ovr-TNZdnWDspK4bf6-K3KYSUTw"/>
+</div>
+</div>
+</header>
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-16 h-[calc(100vh-64px)] w-64 bg-slate-50 dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800 flex flex-col pt-4 overflow-y-auto">
+<div class="px-6 mb-6">
+<div class="text-lg font-semibold text-slate-800 dark:text-slate-200">Диспетчерская</div>
+<div class="text-xs text-outline">Пермьгортранс</div>
+</div>
+<nav class="flex-1 space-y-1">
+<!-- Active Tab: Главная -->
+<a class="bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 border-r-4 border-blue-600 px-4 py-3 flex items-center gap-3 transition-all active:scale-[0.98] duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-medium text-sm">Главная</span>
+</a>
+<a class="text-slate-600 dark:text-slate-400 px-4 py-3 flex items-center gap-3 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all active:scale-[0.98] duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="directions_bus">directions_bus</span>
+<span class="text-sm">Автопарк</span>
+</a>
+<a class="text-slate-600 dark:text-slate-400 px-4 py-3 flex items-center gap-3 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all active:scale-[0.98] duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="person_pin">person_pin</span>
+<span class="text-sm">Водители</span>
+</a>
+<a class="text-slate-600 dark:text-slate-400 px-4 py-3 flex items-center gap-3 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all active:scale-[0.98] duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="map">map</span>
+<span class="text-sm">Маршруты</span>
+</a>
+<a class="text-slate-600 dark:text-slate-400 px-4 py-3 flex items-center gap-3 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all active:scale-[0.98] duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="calendar_today">calendar_today</span>
+<span class="text-sm">Расписания</span>
+</a>
+<a class="text-slate-600 dark:text-slate-400 px-4 py-3 flex items-center gap-3 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all active:scale-[0.98] duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="assessment">assessment</span>
+<span class="text-sm">Отчеты</span>
+</a>
+</nav>
+<div class="mt-auto border-t border-slate-200 dark:border-slate-800 p-2">
+<a class="text-slate-600 dark:text-slate-400 px-4 py-3 flex items-center gap-3 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all rounded-lg" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="text-sm">Настройки</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-64 mt-16 p-8 min-h-screen">
+<div class="max-w-7xl mx-auto space-y-8">
+<!-- Dashboard Header Section -->
+<div class="flex justify-between items-end">
+<div>
+<h1 class="text-3xl font-extrabold text-on-background tracking-tight">Оперативный мониторинг</h1>
+<p class="text-outline mt-1 font-medium">Смена: 08:00 - 20:00 | Текущая дата: 24 мая 2024</p>
+</div>
+<div class="flex gap-3">
+<button class="flex items-center gap-2 px-4 py-2.5 bg-surface border border-outline-variant text-on-surface rounded-lg font-semibold hover:bg-surface-container transition-colors shadow-sm">
+<span class="material-symbols-outlined text-[20px]">file_download</span>
+                        Экспорт смены
+                    </button>
+<button class="flex items-center gap-2 px-4 py-2.5 bg-primary text-white rounded-lg font-semibold hover:opacity-90 transition-opacity shadow-lg shadow-primary/20">
+<span class="material-symbols-outlined text-[20px]">add</span>
+                        Новый инцидент
+                    </button>
+</div>
+</div>
+<!-- Bento Metrics Grid -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+<!-- Large Metric -->
+<div class="md:col-span-1 bg-surface-container-lowest p-6 rounded-xl border border-slate-100 shadow-sm flex flex-col justify-between">
+<div class="flex justify-between items-start">
+<div class="p-2 bg-blue-50 text-blue-600 rounded-lg">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">directions_bus</span>
+</div>
+<span class="text-secondary text-xs font-bold bg-secondary-container px-2 py-1 rounded">+2.4%</span>
+</div>
+<div class="mt-4">
+<div class="text-3xl font-extrabold text-on-surface">342</div>
+<div class="text-sm text-outline font-medium uppercase tracking-wider">Автобусов на линии</div>
+</div>
+</div>
+<div class="md:col-span-1 bg-surface-container-lowest p-6 rounded-xl border border-slate-100 shadow-sm flex flex-col justify-between">
+<div class="flex justify-between items-start">
+<div class="p-2 bg-secondary-container text-secondary rounded-lg">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<span class="text-outline text-xs font-bold">98.2%</span>
+</div>
+<div class="mt-4">
+<div class="text-3xl font-extrabold text-on-surface">96.5%</div>
+<div class="text-sm text-outline font-medium uppercase tracking-wider">Выход в график</div>
+</div>
+</div>
+<div class="md:col-span-1 bg-surface-container-lowest p-6 rounded-xl border border-slate-100 shadow-sm flex flex-col justify-between">
+<div class="flex justify-between items-start">
+<div class="p-2 bg-error-container text-error rounded-lg">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">warning</span>
+</div>
+<span class="text-error text-xs font-bold bg-error-container px-2 py-1 rounded">Критично</span>
+</div>
+<div class="mt-4">
+<div class="text-3xl font-extrabold text-on-surface">12</div>
+<div class="text-sm text-outline font-medium uppercase tracking-wider">Активных инцидентов</div>
+</div>
+</div>
+<div class="md:col-span-1 bg-surface-container-lowest p-6 rounded-xl border border-slate-100 shadow-sm flex flex-col justify-between">
+<div class="flex justify-between items-start">
+<div class="p-2 bg-primary-fixed text-on-primary-fixed-variant rounded-lg">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">timer</span>
+</div>
+<span class="text-secondary text-xs font-bold">+4 мин</span>
+</div>
+<div class="mt-4">
+<div class="text-3xl font-extrabold text-on-surface">6.5 <span class="text-base font-normal text-outline">м.</span></div>
+<div class="text-sm text-outline font-medium uppercase tracking-wider">Средний интервал</div>
+</div>
+</div>
+</div>
+<!-- Main Table Section: Оперативные инциденты -->
+<div class="bg-surface-container-lowest rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+<div class="p-6 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<div class="w-1.5 h-6 bg-primary rounded-full"></div>
+<h2 class="text-xl font-bold text-on-surface">Оперативные инциденты (сегодня)</h2>
+</div>
+<div class="flex items-center gap-2">
+<div class="flex rounded-lg border border-outline-variant overflow-hidden">
+<button class="px-4 py-2 bg-surface-container-high text-on-surface text-sm font-semibold">Все</button>
+<button class="px-4 py-2 bg-surface text-outline hover:bg-surface-container-low text-sm font-semibold transition-colors">ДТП</button>
+<button class="px-4 py-2 bg-surface text-outline hover:bg-surface-container-low text-sm font-semibold transition-colors">Поломка</button>
+</div>
+<button class="p-2 hover:bg-slate-100 rounded-lg text-outline">
+<span class="material-symbols-outlined">filter_list</span>
+</button>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low text-outline text-xs uppercase tracking-widest font-bold">
+<th class="px-6 py-4">Тип</th>
+<th class="px-6 py-4">Маршрут / Борт</th>
+<th class="px-6 py-4">Локация</th>
+<th class="px-6 py-4">Статус</th>
+<th class="px-6 py-4">Время фикс.</th>
+<th class="px-6 py-4">Действие</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-slate-100">
+<!-- Incident Row 1 -->
+<tr class="hover:bg-blue-50/30 transition-colors group">
+<td class="px-6 py-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-error" style="font-variation-settings: 'FILL' 1;">car_crash</span>
+<span class="font-medium">ДТП (без постр.)</span>
+</div>
+</td>
+<td class="px-6 py-4">
+<div class="flex flex-col">
+<span class="font-bold">Авт. 27</span>
+<span class="text-xs text-outline font-mono">VIN: 2445-ПМ</span>
+</div>
+</td>
+<td class="px-6 py-4 text-sm text-on-surface">ул. Ленина / Компрос</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-error-container text-on-error-container">
+<span class="w-1.5 h-1.5 rounded-full bg-error mr-1.5"></span>
+                                        Активен
+                                    </span>
+</td>
+<td class="px-6 py-4 text-sm text-outline">14:22 (15 мин назад)</td>
+<td class="px-6 py-4">
+<button class="p-1.5 hover:bg-white rounded border border-transparent group-hover:border-slate-200 shadow-sm transition-all">
+<span class="material-symbols-outlined text-primary text-xl">open_in_new</span>
+</button>
+</td>
+</tr>
+<!-- Incident Row 2 -->
+<tr class="hover:bg-blue-50/30 transition-colors group">
+<td class="px-6 py-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary" style="font-variation-settings: 'FILL' 1;">build</span>
+<span class="font-medium">Тех. неисправность</span>
+</div>
+</td>
+<td class="px-6 py-4">
+<div class="flex flex-col">
+<span class="font-bold">Тр. 5</span>
+<span class="text-xs text-outline font-mono">VIN: 1102-ПМ</span>
+</div>
+</td>
+<td class="px-6 py-4 text-sm text-on-surface">Разгуляй</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-tertiary-fixed text-on-tertiary-fixed">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary mr-1.5"></span>
+                                        Ожидает техпомощь
+                                    </span>
+</td>
+<td class="px-6 py-4 text-sm text-outline">13:45 (52 мин назад)</td>
+<td class="px-6 py-4">
+<button class="p-1.5 hover:bg-white rounded border border-transparent group-hover:border-slate-200 shadow-sm transition-all">
+<span class="material-symbols-outlined text-primary text-xl">open_in_new</span>
+</button>
+</td>
+</tr>
+<!-- Incident Row 3 -->
+<tr class="hover:bg-blue-50/30 transition-colors group">
+<td class="px-6 py-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">medical_services</span>
+<span class="font-medium">Пассажир (состояние)</span>
+</div>
+</td>
+<td class="px-6 py-4">
+<div class="flex flex-col">
+<span class="font-bold">Авт. 10</span>
+<span class="text-xs text-outline font-mono">VIN: 5589-ПМ</span>
+</div>
+</td>
+<td class="px-6 py-4 text-sm text-on-surface">Гознак</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-secondary-container text-on-secondary-container">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary mr-1.5"></span>
+                                        Разрешен
+                                    </span>
+</td>
+<td class="px-6 py-4 text-sm text-outline">12:10 (2ч 27мин назад)</td>
+<td class="px-6 py-4">
+<button class="p-1.5 hover:bg-white rounded border border-transparent group-hover:border-slate-200 shadow-sm transition-all">
+<span class="material-symbols-outlined text-primary text-xl">check</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="p-4 bg-surface-container-low flex justify-center">
+<button class="text-sm font-bold text-primary hover:underline">Показать все инциденты за 24 часа</button>
+</div>
+</div>
+<!-- Bottom Asymmetric Layout: Map and Schedule Alerts -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+<!-- Transit Map Section (2/3 width) -->
+<div class="lg:col-span-2 bg-surface-container-lowest rounded-xl border border-slate-200 shadow-sm overflow-hidden min-h-[400px] flex flex-col">
+<div class="p-6 border-b border-slate-100 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary">explore</span>
+<h3 class="font-bold">Карта маршрутов в реальном времени</h3>
+</div>
+<div class="flex gap-2">
+<button class="text-xs bg-surface-container px-3 py-1 rounded-full font-semibold">Все слои</button>
+<button class="text-xs bg-primary text-white px-3 py-1 rounded-full font-semibold">Только аномалии</button>
+</div>
+</div>
+<div class="flex-1 relative bg-slate-200">
+<img alt="Map of Perm" class="w-full h-full object-cover" data-alt="Modern satellite map interface of a Russian city with colorful transit line overlays and small moving vehicle icons" data-location="Perm, Russia" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDEQA_HnDv5NciUdlWuXk3Mm8zC6m9Ha65hG3Zfe7vbSQ-t-NKfPAhpvfkhWHnG78U3otHRr50U9OdyU_ZRcQYvqshcGmFdK-Rac-XnI60BBjSq-CAwAY2ejLLPIyYH16woy69en2sKRGB8hS_jF8W8UYH4G3gjKS-dT1f59yE-4rCP9zwdSZa0mtAHKQNcDCQbNzPtnmNKOCaOld5ZcfD1FodPDyfPKARub_K3C6LZUIIa554TrNxkGQdfvioLpLgZPhOGwxltp5I"/>
+<div class="absolute bottom-4 right-4 flex flex-col gap-2">
+<button class="w-10 h-10 bg-white rounded-lg shadow-lg flex items-center justify-center hover:bg-slate-50">
+<span class="material-symbols-outlined">add</span>
+</button>
+<button class="w-10 h-10 bg-white rounded-lg shadow-lg flex items-center justify-center hover:bg-slate-50">
+<span class="material-symbols-outlined">remove</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Schedule Deviations Section (1/3 width) -->
+<div class="bg-surface-container-lowest rounded-xl border border-slate-200 shadow-sm p-6 space-y-6">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary">schedule</span>
+<h3 class="font-bold">Критические отклонения</h3>
+</div>
+<div class="space-y-4">
+<!-- Deviation Item -->
+<div class="p-4 bg-surface-container rounded-lg flex items-center gap-4">
+<div class="bg-white w-12 h-12 rounded-lg flex items-center justify-center border border-slate-100 shadow-sm">
+<span class="text-xl font-black text-on-surface">53</span>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-start">
+<span class="font-bold text-sm">Опаздывает</span>
+<span class="text-error font-bold text-sm">+18 м.</span>
+</div>
+<div class="text-xs text-outline">Борт 4492 • Водитель: Петров А.</div>
+<div class="mt-2 w-full bg-slate-200 h-1 rounded-full overflow-hidden">
+<div class="bg-error w-[85%] h-full"></div>
+</div>
+</div>
+</div>
+<!-- Deviation Item -->
+<div class="p-4 bg-surface-container rounded-lg flex items-center gap-4">
+<div class="bg-white w-12 h-12 rounded-lg flex items-center justify-center border border-slate-100 shadow-sm">
+<span class="text-xl font-black text-on-surface">1</span>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-start">
+<span class="font-bold text-sm">Опаздывает</span>
+<span class="text-tertiary font-bold text-sm">+7 м.</span>
+</div>
+<div class="text-xs text-outline">Борт 1109 • Водитель: Смирнова О.</div>
+<div class="mt-2 w-full bg-slate-200 h-1 rounded-full overflow-hidden">
+<div class="bg-tertiary w-[40%] h-full"></div>
+</div>
+</div>
+</div>
+<!-- Deviation Item -->
+<div class="p-4 bg-surface-container rounded-lg flex items-center gap-4">
+<div class="bg-white w-12 h-12 rounded-lg flex items-center justify-center border border-slate-100 shadow-sm">
+<span class="text-xl font-black text-on-surface">14</span>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-start">
+<span class="font-bold text-sm">Опережает</span>
+<span class="text-secondary font-bold text-sm">-4 м.</span>
+</div>
+<div class="text-xs text-outline">Борт 5501 • Водитель: Козлов Д.</div>
+<div class="mt-2 w-full bg-slate-200 h-1 rounded-full overflow-hidden">
+<div class="bg-secondary w-[20%] h-full"></div>
+</div>
+</div>
+</div>
+</div>
+<button class="w-full py-3 bg-primary-container text-white text-sm font-bold rounded-lg hover:brightness-110 transition-all">Корректировать расписание</button>
+</div>
+</div>
+</div>
+</main>
+<!-- FAB Action (contextually appropriate for Home/Dashboard) -->
+<button class="fixed bottom-8 right-8 w-14 h-14 bg-primary text-white rounded-full shadow-2xl flex items-center justify-center hover:scale-110 active:scale-95 transition-transform z-[60]">
+<span class="material-symbols-outlined text-2xl">sos</span>
+</button>
+</body></html>

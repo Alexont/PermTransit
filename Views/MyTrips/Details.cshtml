@@ -1,0 +1,79 @@
+﻿@model PermTransit.Models.Entities.Trip
+@{
+    ViewData["Title"] = "Рейс " + Model.TripNumber;
+}
+
+<div class="mb-6">
+    <a asp-action="Index" class="text-outline hover:text-primary text-sm flex items-center gap-1 mb-2">
+        <span class="material-symbols-outlined text-[18px]">arrow_back</span> К списку рейсов
+    </a>
+    <h1 class="text-3xl font-extrabold text-on-background">Рейс @Model.TripNumber</h1>
+</div>
+
+<div class="bg-surface-container-lowest p-6 rounded-xl border border-slate-100 shadow-sm">
+    <div class="grid grid-cols-2 gap-6">
+        <div>
+            <h2 class="text-lg font-bold mb-3">Информация о рейсе</h2>
+            <dl class="space-y-2">
+                <dt class="text-sm text-outline">Маршрут</dt>
+                <dd class="font-semibold">№ @Model.Route?.Number — @Model.Route?.Name</dd>
+
+                <dt class="text-sm text-outline">Плановое время</dt>
+                <dd class="font-semibold">@Model.PlannedStartAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm") → @Model.PlannedEndAt.ToLocalTime().ToString("HH:mm")</dd>
+
+                <dt class="text-sm text-outline">Статус</dt>
+                <dd>
+                    @switch (Model.Status)
+                    {
+                        case TripStatus.Planned:
+                            <span class="bg-blue-50 text-primary text-xs font-bold px-3 py-1 rounded">ЗАПЛАНИРОВАН</span>
+                            break;
+                        case TripStatus.InProgress:
+                            <span class="bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded">В ПУТИ</span>
+                            break;
+                        case TripStatus.Completed:
+                            <span class="bg-green-50 text-green-700 text-xs font-bold px-3 py-1 rounded">ЗАВЕРШЁН</span>
+                            break;
+                        case TripStatus.Cancelled:
+                            <span class="bg-slate-100 text-slate-600 text-xs font-bold px-3 py-1 rounded">ОТМЕНЁН</span>
+                            break;
+                    }
+                </dd>
+            </dl>
+        </div>
+
+        <div>
+            <h2 class="text-lg font-bold mb-3">Транспорт и водитель</h2>
+            <dl class="space-y-2">
+                <dt class="text-sm text-outline">Автобус</dt>
+                <dd class="font-semibold">@Model.Vehicle?.Model?.Brand?.Name @Model.Vehicle?.Model?.Name (@Model.Vehicle?.LicensePlate)</dd>
+
+                <dt class="text-sm text-outline">Водитель</dt>
+                <dd class="font-semibold">@Model.Driver?.FullName</dd>
+
+                <dt class="text-sm text-outline">Расстояние</dt>
+                <dd class="font-semibold">@Model.Distance км</dd>
+            </dl>
+        </div>
+    </div>
+
+    @if (Model.Status == TripStatus.Planned)
+    {
+        <form asp-action="Start" asp-route-id="@Model.Id" method="post" class="mt-6">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="flex items-center gap-2 px-6 py-3 bg-secondary text-white rounded-lg font-semibold">
+                <span class="material-symbols-outlined">play_arrow</span> Начать рейс
+            </button>
+        </form>
+    }
+    else if (Model.Status == TripStatus.InProgress)
+    {
+        <form asp-action="Finish" asp-route-id="@Model.Id" method="post" class="mt-6">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="distance" value="@Model.Route?.LengthKm" />
+            <button type="submit" class="flex items-center gap-2 px-6 py-3 bg-primary text-white rounded-lg font-semibold">
+                <span class="material-symbols-outlined">flag</span> Завершить рейс
+            </button>
+        </form>
+    }
+</div>

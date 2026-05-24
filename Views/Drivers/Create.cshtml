@@ -1,0 +1,29 @@
+@model PermTransit.Models.Entities.Driver
+@{ ViewData["Title"] = "Новый водитель"; }
+<div class="mb-6">
+    <a asp-action="Index" class="text-outline hover:text-primary text-sm flex items-center gap-1 mb-2"><span class="material-symbols-outlined text-[18px]">arrow_back</span> К списку</a>
+    <h1 class="text-3xl font-extrabold text-on-background">Новый водитель</h1>
+</div>
+<form asp-action="Create" method="post">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="mb-4 p-4 bg-error-container text-on-error-container rounded-lg"></div>
+    <partial name="_Form" model="Model"/>
+    <div class="mt-4 bg-surface-container-lowest p-6 rounded-xl border border-slate-100 shadow-sm max-w-4xl">
+        <h2 class="text-lg font-bold mb-3">Аккаунт для входа в систему</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm font-semibold mb-1">Email (логин)</label>
+                <input name="email" type="email" value="@ViewBag.Email" class="w-full px-3 py-2 border border-outline-variant" required placeholder="driver5@perm.local" />
+            </div>
+            <div>
+                <label class="block text-sm font-semibold mb-1">Пароль</label>
+                <input name="password" type="text" class="w-full px-3 py-2 border border-outline-variant" required placeholder="Driver123!"/>
+            </div>
+        </div>
+    </div>
+    <div class="mt-6 flex gap-3">
+        <button type="submit" class="flex items-center gap-2 px-6 py-2.5 bg-primary text-white rounded-lg font-semibold shadow-lg shadow-primary/20"><span class="material-symbols-outlined text-[20px]">save</span> Создать</button>
+        <a asp-action="Index" class="px-6 py-2.5 bg-surface-container border border-outline-variant rounded-lg font-semibold">Отмена</a>
+    </div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial"/> }

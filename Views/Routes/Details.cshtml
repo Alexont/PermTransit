@@ -1,0 +1,50 @@
+@model PermTransit.Models.Entities.Route
+@{ ViewData["Title"] = $"Маршрут №{Model.Number}"; }
+<div class="mb-6 flex justify-between items-end">
+    <div>
+        <a asp-action="Index" class="text-outline hover:text-primary text-sm flex items-center gap-1 mb-2"><span class="material-symbols-outlined text-[18px]">arrow_back</span> К списку</a>
+        <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-primary to-primary-container flex items-center justify-center text-white font-extrabold text-2xl">@Model.Number</div>
+            <div>
+                <h1 class="text-3xl font-extrabold text-on-background">@Model.Name</h1>
+                <p class="text-outline mt-1 font-medium">@Model.Carrier?.ShortName · @Model.LengthKm км · @Model.EstimatedDurationMin мин</p>
+            </div>
+        </div>
+    </div>
+    @if (User.IsInRole(PermTransit.Models.Enums.UserRoles.Administrator))
+    {
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="flex items-center gap-2 px-4 py-2.5 bg-primary text-white rounded-lg font-semibold"><span class="material-symbols-outlined text-[20px]">edit</span> Редактировать</a>
+    }
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2 bg-surface-container-lowest rounded-xl border border-slate-100 shadow-sm overflow-hidden">
+        <div class="p-6 border-b border-slate-100">
+            <h2 class="text-lg font-bold">Остановки (@Model.Stops.Count)</h2>
+        </div>
+        <ol class="divide-y divide-slate-100">
+            @foreach (var s in Model.Stops.OrderBy(x => x.OrderIndex))
+            {
+                <li class="px-6 py-3 flex items-center gap-4">
+                    <div class="w-8 h-8 rounded-full bg-blue-50 text-primary flex items-center justify-center text-sm font-bold">@s.OrderIndex</div>
+                    <div class="flex-1">
+                        <div class="font-semibold">@s.Name</div>
+                        <div class="text-xs text-outline">@s.Latitude, @s.Longitude · ~@s.EstArrivalFromStartMin мин от начала</div>
+                    </div>
+                </li>
+            }
+        </ol>
+    </div>
+    <div class="space-y-4">
+        <div class="bg-surface-container-lowest p-6 rounded-xl border border-slate-100 shadow-sm">
+            <h3 class="text-sm font-semibold text-outline mb-3">Информация</h3>
+            <dl class="space-y-2 text-sm">
+                <div class="flex justify-between"><dt class="text-outline">Тип</dt><dd>@Model.Type</dd></div>
+                <div class="flex justify-between"><dt class="text-outline">Начало</dt><dd>@Model.StartPoint</dd></div>
+                <div class="flex justify-between"><dt class="text-outline">Конец</dt><dd>@Model.EndPoint</dd></div>
+                <div class="flex justify-between"><dt class="text-outline">Стоимость</dt><dd>@Model.BaseFare.ToString("N0") ₽</dd></div>
+                <div class="flex justify-between"><dt class="text-outline">Активен</dt><dd>@(Model.IsActive ? "Да" : "Нет")</dd></div>
+            </dl>
+        </div>
+    </div>
+</div>

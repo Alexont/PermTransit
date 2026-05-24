@@ -1,0 +1,51 @@
+@model PermTransit.Models.Entities.VehicleBrand
+@{ ViewData["Title"] = Model.Name; }
+<div class="mb-6 flex justify-between items-end">
+    <div>
+        <a asp-action="Index" class="text-outline hover:text-primary text-sm flex items-center gap-1 mb-2">
+            <span class="material-symbols-outlined text-[18px]">arrow_back</span> К списку
+        </a>
+        <h1 class="text-3xl font-extrabold text-on-background">@Model.Name</h1>
+        <p class="text-outline mt-1">@Model.Country</p>
+    </div>
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="flex items-center gap-2 px-4 py-2.5 bg-primary text-white rounded-lg font-semibold">
+        <span class="material-symbols-outlined text-[20px]">edit</span> Редактировать
+    </a>
+</div>
+
+<div class="bg-surface-container-lowest rounded-xl border border-slate-100 shadow-sm overflow-hidden">
+    <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+        <h2 class="text-lg font-bold">Модели @Model.Name</h2>
+        <a asp-controller="VehicleModels" asp-action="Create" class="text-primary text-sm font-semibold">+ Добавить модель</a>
+    </div>
+    @if (Model.Models.Any())
+    {
+        <table class="w-full">
+            <thead class="bg-slate-50">
+                <tr>
+                    <th class="text-left px-6 py-3 text-[11px] font-bold uppercase text-outline">Модель</th>
+                    <th class="text-left px-6 py-3 text-[11px] font-bold uppercase text-outline">Вместимость</th>
+                    <th class="text-left px-6 py-3 text-[11px] font-bold uppercase text-outline">Топливо</th>
+                    <th class="text-left px-6 py-3 text-[11px] font-bold uppercase text-outline">Норма расхода</th>
+                    <th class="text-left px-6 py-3 text-[11px] font-bold uppercase text-outline">ТС</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                @foreach (var m in Model.Models)
+                {
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-6 py-3 font-semibold">@m.Name</td>
+                        <td class="px-6 py-3 text-sm">@m.Capacity пасс. (@m.SeatsCount сид.)</td>
+                        <td class="px-6 py-3 text-sm">@m.FuelType</td>
+                        <td class="px-6 py-3 text-sm">@m.NormConsumption л/100км</td>
+                        <td class="px-6 py-3 text-sm">@m.Vehicles.Count</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <div class="px-6 py-12 text-center text-outline">Моделей пока нет</div>
+    }
+</div>

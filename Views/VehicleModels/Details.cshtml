@@ -1,0 +1,31 @@
+@model PermTransit.Models.Entities.VehicleModel
+@{ ViewData["Title"] = $"{Model.Brand?.Name} {Model.Name}"; }
+<div class="mb-6 flex justify-between items-end">
+    <div>
+        <a asp-action="Index" class="text-outline hover:text-primary text-sm flex items-center gap-1 mb-2"><span class="material-symbols-outlined text-[18px]">arrow_back</span> К списку</a>
+        <h1 class="text-3xl font-extrabold text-on-background">@Model.Brand?.Name @Model.Name</h1>
+    </div>
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="flex items-center gap-2 px-4 py-2.5 bg-primary text-white rounded-lg font-semibold">
+        <span class="material-symbols-outlined text-[20px]">edit</span> Редактировать
+    </a>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2 bg-surface-container-lowest p-6 rounded-xl border border-slate-100 shadow-sm">
+        <h2 class="text-lg font-bold mb-4">Характеристики</h2>
+        <dl class="space-y-3">
+            <div class="grid grid-cols-3 gap-4"><dt class="text-sm text-outline">Марка</dt><dd class="col-span-2">@Model.Brand?.Name</dd></div>
+            <div class="grid grid-cols-3 gap-4"><dt class="text-sm text-outline">Модель</dt><dd class="col-span-2">@Model.Name</dd></div>
+            <div class="grid grid-cols-3 gap-4"><dt class="text-sm text-outline">Общая вместимость</dt><dd class="col-span-2">@Model.Capacity пасс.</dd></div>
+            <div class="grid grid-cols-3 gap-4"><dt class="text-sm text-outline">Мест для сидения</dt><dd class="col-span-2">@Model.SeatsCount</dd></div>
+            <div class="grid grid-cols-3 gap-4"><dt class="text-sm text-outline">Тип топлива</dt><dd class="col-span-2">@Model.FuelType</dd></div>
+            <div class="grid grid-cols-3 gap-4"><dt class="text-sm text-outline">Норма расхода</dt><dd class="col-span-2">@Model.NormConsumption л / 100 км</dd></div>
+        </dl>
+    </div>
+    <div class="bg-surface-container-lowest p-6 rounded-xl border border-slate-100 shadow-sm">
+        <div class="flex items-center gap-3 mb-2">
+            <span class="material-symbols-outlined text-primary">directions_bus</span>
+            <div class="text-sm text-outline font-medium">ТС этой модели</div>
+        </div>
+        <div class="text-3xl font-extrabold">@Model.Vehicles.Count</div>
+    </div>
+</div>

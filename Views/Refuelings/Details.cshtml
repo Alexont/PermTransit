@@ -1,0 +1,37 @@
+@model PermTransit.Models.Entities.Refueling
+@{ ViewData["Title"] = "Заправка"; }
+
+<div class="mb-6">
+    <a asp-action="Index" class="text-outline hover:text-primary text-sm flex items-center gap-1 mb-2"><span class="material-symbols-outlined text-[18px]">arrow_back</span> К списку</a>
+    <h1 class="text-3xl font-extrabold text-on-background">Заправка · @Model.StationName</h1>
+    <p class="text-outline mt-1 font-medium">@Model.RefueledAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</p>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 max-w-4xl">
+    <div class="bg-surface-container-lowest p-6 rounded-xl border border-slate-100 shadow-sm">
+        <h3 class="text-sm font-semibold text-outline mb-3 uppercase">Детали</h3>
+        <dl class="space-y-3 text-sm">
+            <div class="flex justify-between"><dt class="text-outline">АЗС</dt><dd class="font-semibold">@Model.StationName</dd></div>
+            <div class="flex justify-between"><dt class="text-outline">Транспорт</dt><dd class="font-semibold">@Model.Vehicle?.GarageNumber · @Model.Vehicle?.LicensePlate</dd></div>
+            <div class="flex justify-between"><dt class="text-outline">Модель</dt><dd>@Model.Vehicle?.Model?.Brand?.Name @Model.Vehicle?.Model?.Name</dd></div>
+            <div class="flex justify-between"><dt class="text-outline">Водитель</dt><dd class="font-semibold">@Model.Driver?.FullName</dd></div>
+            @if (Model.Trip != null)
+            {
+                <div class="flex justify-between"><dt class="text-outline">Рейс</dt><dd class="font-semibold"><a asp-controller="Trips" asp-action="Details" asp-route-id="@Model.Trip.Id" class="text-primary hover:underline">@Model.Trip.TripNumber (№@Model.Trip.Route?.Number)</a></dd></div>
+            }
+            <div class="flex justify-between"><dt class="text-outline">Одометр</dt><dd class="font-semibold">@Model.OdometerKm.ToString("N0") км</dd></div>
+        </dl>
+    </div>
+
+    <div class="bg-surface-container-lowest p-6 rounded-xl border border-slate-100 shadow-sm">
+        <h3 class="text-sm font-semibold text-outline mb-3 uppercase">Расчёт</h3>
+        <dl class="space-y-3 text-sm">
+            <div class="flex justify-between"><dt class="text-outline">Литров залито</dt><dd class="font-bold text-lg">@Model.Liters.ToString("N2") л</dd></div>
+            <div class="flex justify-between"><dt class="text-outline">Цена за литр</dt><dd class="font-semibold">@Model.PricePerLiter.ToString("N2") ₽</dd></div>
+            <div class="border-t border-slate-200 pt-3 mt-3 flex justify-between">
+                <dt class="font-bold">Итого</dt>
+                <dd class="font-extrabold text-2xl text-primary">@Model.TotalCost.ToString("N2") ₽</dd>
+            </div>
+        </dl>
+    </div>
+</div>

@@ -1,0 +1,127 @@
+@model IEnumerable<PermTransit.Models.ViewModels.UserListItem>
+@using PermTransit.Models.Enums
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{ ViewData["Title"] = "Пользователи"; }
+
+<div class="flex justify-between items-end mb-6">
+    <div>
+        <h1 class="text-3xl font-extrabold text-on-background">Пользователи</h1>
+        <p class="text-outline mt-1 font-medium">Всего: @Model.Count()</p>
+    </div>
+    <a asp-action="Create" class="flex items-center gap-2 px-4 py-2.5 bg-primary text-white rounded-lg font-semibold shadow-lg shadow-primary/20">
+        <span class="material-symbols-outlined text-[20px]">person_add</span> Новый пользователь
+    </a>
+</div>
+
+@if (TempData["Success"] is string ok)
+{
+    <div class="p-4 mb-4 bg-green-50 text-green-800 rounded-lg text-sm border border-green-200">@ok</div>
+}
+@if (TempData["Error"] is string err)
+{
+    <div class="p-4 mb-4 bg-error-container text-on-error-container rounded-lg text-sm border border-error/30">@err</div>
+}
+
+<div class="bg-surface-container-lowest rounded-xl border border-slate-100 shadow-sm overflow-hidden">
+    <table class="w-full text-sm">
+        <thead class="bg-slate-50 text-outline text-xs uppercase">
+            <tr>
+                <th class="px-4 py-3 text-left">
+                    <a asp-action="Index" asp-route-sortBy="fullname" asp-route-sortOrder="@(ViewBag.SortBy == "fullname" && ViewBag.SortOrder == "asc" ? "desc" : "asc")"
+                       asp-route-search="@ViewBag.Search" asp-route-roleFilter="@ViewBag.RoleFilter"
+                       class="flex items-center gap-1 hover:text-primary font-bold cursor-pointer select-none">
+                        ФИО
+                        @if (ViewBag.SortBy == "fullname")
+                        {
+                            <span class="text-primary">@(ViewBag.SortOrder == "asc" ? "▲" : "▼")</span>
+                        }
+                    </a>
+                </th>
+                <th class="px-4 py-3 text-left">
+                    <a asp-action="Index" asp-route-sortBy="email" asp-route-sortOrder="@(ViewBag.SortBy == "email" && ViewBag.SortOrder == "asc" ? "desc" : "asc")"
+                       asp-route-search="@ViewBag.Search" asp-route-roleFilter="@ViewBag.RoleFilter"
+                       class="flex items-center gap-1 hover:text-primary font-bold cursor-pointer select-none">
+                        Email
+                        @if (ViewBag.SortBy == "email")
+                        {
+                            <span class="text-primary">@(ViewBag.SortOrder == "asc" ? "▲" : "▼")</span>
+                        }
+                    </a>
+                </th>
+                <th class="px-4 py-3 text-left">
+                    Роли
+                </th>
+                <th class="px-4 py-3 text-left">
+                    Профиль
+                </th>
+                <th class="px-4 py-3 text-left">
+                    <a asp-action="Index" asp-route-sortBy="createdat" asp-route-sortOrder="@(ViewBag.SortBy == "createdat" && ViewBag.SortOrder == "asc" ? "desc" : "asc")"
+                       asp-route-search="@ViewBag.Search" asp-route-roleFilter="@ViewBag.RoleFilter"
+                       class="flex items-center gap-1 hover:text-primary font-bold cursor-pointer select-none">
+                        Создан
+                        @if (ViewBag.SortBy == "createdat")
+                        {
+                            <span class="text-primary">@(ViewBag.SortOrder == "asc" ? "▲" : "▼")</span>
+                        }
+                    </a>
+                </th>
+                <th class="px-4 py-3 text-right">Действия</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+            @foreach (var u in Model)
+            {
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-sm font-bold">
+                                @u.FullName.Substring(0, 1).ToUpper()
+                            </div>
+                            <span class="font-semibold">@u.FullName</span>
+                        </div>
+                    </td>
+                    <td class="px-4 py-3 text-sm text-on-surface-variant">@u.Email</td>
+                    <td class="px-4 py-3">
+                        @foreach (var role in u.Roles)
+                        {
+                            var badgeClass = role.ToUpper() switch
+                            {
+                                "ADMINISTRATOR" => "bg-red-50 text-red-700",
+                                "DISPATCHER" => "bg-blue-50 text-blue-700",
+                                "MANAGER" => "bg-green-50 text-green-700",
+                                "DRIVER" => "bg-amber-50 text-amber-700",
+                                _ => "bg-slate-50 text-slate-700"
+                            };
+                            <span class="@badgeClass text-[10px] font-bold px-2 py-1 rounded">@role.ToUpper()</span>
+                        }
+                    </td>
+                    <td class="px-4 py-3">
+                        @if (u.IsDriver)
+                        {
+                            <span class="text-xs text-on-surface-variant">ВОДИТЕЛЬ</span>
+                        }
+                        else
+                        {
+                            <span class="text-xs text-outline">—</span>
+                        }
+                    </td>
+                    <td class="px-4 py-3 text-sm text-on-surface-variant">@u.CreatedAt.ToString("dd.MM.yyyy")</td>
+                    <td class="px-4 py-3 text-right">
+                        <div class="flex justify-end gap-2">
+                            <a asp-action="Edit" asp-route-id="@u.Id" class="p-1.5 text-secondary hover:bg-green-50 rounded">
+                                <span class="material-symbols-outlined text-[18px]">edit</span>
+                            </a>
+                            <a asp-action="Details" asp-route-id="@u.Id" class="p-1.5 text-primary hover:bg-blue-50 rounded">
+                                <span class="material-symbols-outlined text-[18px]">visibility</span>
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@u.Id" class="p-1.5 text-error hover:bg-red-50 rounded"
+                               onclick="return confirm('Удалить пользователя?');">
+                                <span class="material-symbols-outlined text-[18px]">delete</span>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,76 @@
+@model IEnumerable<PermTransit.Models.Entities.VehicleBrand>
+@{ ViewData["Title"] = "Марки ТС"; }
+
+<div class="flex justify-between items-end mb-6">
+    <div>
+        <h1 class="text-3xl font-extrabold text-on-background tracking-tight">Марки транспорта</h1>
+        <p class="text-outline mt-1 font-medium">Справочник марок автобусов. Всего: @Model.Count()</p>
+    </div>
+    <div class="flex gap-2">
+        <a asp-controller="VehicleModels" asp-action="Index" class="flex items-center gap-2 px-4 py-2.5 bg-surface-container border border-outline-variant text-on-surface rounded-lg font-semibold hover:bg-surface-container-high">
+            <span class="material-symbols-outlined text-[20px]">list</span> Модели
+        </a>
+        <a asp-action="Create" class="flex items-center gap-2 px-4 py-2.5 bg-primary text-white rounded-lg font-semibold hover:opacity-90 shadow-lg shadow-primary/20">
+            <span class="material-symbols-outlined text-[20px]">add</span> Добавить марку
+        </a>
+    </div>
+</div>
+
+<div class="bg-surface-container-lowest rounded-xl border border-slate-100 shadow-sm overflow-hidden">
+    <table class="w-full">
+        <thead class="bg-slate-50 text-outline text-xs uppercase">
+            <tr>
+                <th class="px-4 py-3 text-left">
+                    <a asp-action="Index" asp-route-sortBy="name" asp-route-sortOrder="@(ViewBag.SortBy == "name" && ViewBag.SortOrder == "asc" ? "desc" : "asc")"
+                       class="flex items-center gap-1 hover:text-primary font-bold cursor-pointer select-none">
+                        Марка
+                        @if (ViewBag.SortBy == "name")
+                        {
+                            <span class="text-primary">@(ViewBag.SortOrder == "asc" ? "▲" : "▼")</span>
+                        }
+                    </a>
+                </th>
+                <th class="px-4 py-3 text-left">
+                    <a asp-action="Index" asp-route-sortBy="country" asp-route-sortOrder="@(ViewBag.SortBy == "country" && ViewBag.SortOrder == "asc" ? "desc" : "asc")"
+                       class="flex items-center gap-1 hover:text-primary font-bold cursor-pointer select-none">
+                        Страна
+                        @if (ViewBag.SortBy == "country")
+                        {
+                            <span class="text-primary">@(ViewBag.SortOrder == "asc" ? "▲" : "▼")</span>
+                        }
+                    </a>
+                </th>
+                <th class="px-4 py-3 text-left">
+                    <a asp-action="Index" asp-route-sortBy="models" asp-route-sortOrder="@(ViewBag.SortBy == "models" && ViewBag.SortOrder == "asc" ? "desc" : "asc")"
+                       class="flex items-center gap-1 hover:text-primary font-bold cursor-pointer select-none">
+                        Моделей
+                        @if (ViewBag.SortBy == "models")
+                        {
+                            <span class="text-primary">@(ViewBag.SortOrder == "asc" ? "▲" : "▼")</span>
+                        }
+                    </a>
+                </th>
+                <th class="px-4 py-3 text-right">Действия</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+            @foreach (var b in Model)
+            {
+                <tr class="hover:bg-slate-50">
+                    <td class="px-6 py-4 font-semibold text-on-surface">@b.Name</td>
+                    <td class="px-6 py-4 text-sm text-on-surface-variant">@b.Country</td>
+                    <td class="px-6 py-4 text-sm">
+                        <a asp-controller="VehicleModels" asp-action="Index" asp-route-brandId="@b.Id" class="text-primary hover:underline">@b.Models.Count</a>
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex justify-end gap-2">
+                            <a asp-action="Details" asp-route-id="@b.Id" class="p-2 text-primary hover:bg-blue-50 rounded-lg"><span class="material-symbols-outlined text-[20px]">visibility</span></a>
+                            <a asp-action="Edit" asp-route-id="@b.Id" class="p-2 text-secondary hover:bg-green-50 rounded-lg"><span class="material-symbols-outlined text-[20px]">edit</span></a>
+                            <a asp-action="Delete" asp-route-id="@b.Id" class="p-2 text-error hover:bg-red-50 rounded-lg"><span class="material-symbols-outlined text-[20px]">delete</span></a>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

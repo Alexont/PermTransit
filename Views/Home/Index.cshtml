@@ -1,0 +1,308 @@
+@model PermTransit.Models.ViewModels.DashboardViewModel
+@using PermTransit.Models.Enums
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Главная";
+
+    var tripsByDayPayload = Model.TripsByDay
+        .Select(p => new { date = p.Date.ToString("dd.MM"), count = p.Count })
+        .ToList();
+    var statusLabels = new Dictionary<TripStatus, string>
+    {
+        { TripStatus.Planned, "Запланировано" },
+        { TripStatus.InProgress, "Выполняется" },
+        { TripStatus.Completed, "Завершено" },
+        { TripStatus.Cancelled, "Отменено" }
+    };
+    var statusPayload = Enum.GetValues<TripStatus>()
+        .Select(s => new
+        {
+            label = statusLabels.TryGetValue(s, out var l) ? l : s.ToString(),
+            count = Model.TripsByStatus.TryGetValue(s, out var c) ? c : 0
+        })
+        .ToList();
+}
+
+<div class="mb-6">
+    <h1 class="text-3xl font-extrabold text-on-background tracking-tight">Оперативный мониторинг</h1>
+    <p class="text-outline mt-1 font-medium">Текущее состояние системы на @DateTime.Now.ToString("dd.MM.yyyy HH:mm")</p>
+</div>
+
+<!-- KPI Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div class="bg-surface-container-lowest p-6 rounded-xl border border-slate-100 shadow-sm">
+        <div class="flex justify-between items-start">
+            <div class="p-2 bg-blue-50 text-primary rounded-lg">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">directions_bus</span>
+            </div>
+            <span class="text-secondary text-xs font-bold bg-secondary-container px-2 py-1 rounded">
+                @Model.ActiveVehicles из @Model.TotalVehicles
+            </span>
+        </div>
+        <div class="mt-4">
+            <div class="text-3xl font-extrabold text-on-surface">@Model.ActiveVehicles</div>
+            <div class="text-sm text-outline font-medium uppercase tracking-wider">Автобусов на линии</div>
+        </div>
+    </div>
+
+    <div class="bg-surface-container-lowest p-6 rounded-xl border border-slate-100 shadow-sm">
+        <div class="flex justify-between items-start">
+            <div class="p-2 bg-green-50 text-secondary rounded-lg">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">person_pin</span>
+            </div>
+            <span class="text-outline text-xs font-bold">активны</span>
+        </div>
+        <div class="mt-4">
+            <div class="text-3xl font-extrabold text-on-surface">@Model.ActiveDrivers</div>
+            <div class="text-sm text-outline font-medium uppercase tracking-wider">Водителей на смене</div>
+        </div>
+    </div>
+
+    <div class="bg-surface-container-lowest p-6 rounded-xl border border-slate-100 shadow-sm">
+        <div class="flex justify-between items-start">
+            <div class="p-2 bg-amber-50 text-amber-600 rounded-lg">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">route</span>
+            </div>
+            <span class="text-amber-600 text-xs font-bold">в пути</span>
+        </div>
+        <div class="mt-4">
+            <div class="text-3xl font-extrabold text-on-surface">@Model.TripsInProgress</div>
+            <div class="text-sm text-outline font-medium uppercase tracking-wider">Рейсов в пути</div>
+        </div>
+    </div>
+
+    <div class="bg-surface-container-lowest p-6 rounded-xl border border-slate-100 shadow-sm">
+        <div class="flex justify-between items-start">
+            <div class="p-2 bg-purple-50 text-purple-600 rounded-lg">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">calendar_today</span>
+            </div>
+            <span class="text-outline text-xs font-bold">сегодня</span>
+        </div>
+        <div class="mt-4">
+            <div class="text-3xl font-extrabold text-on-surface">@Model.TripsToday</div>
+            <div class="text-sm text-outline font-medium uppercase tracking-wider">Рейсов на сегодня</div>
+        </div>
+    </div>
+</div>
+
+<!-- Second row -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <div class="bg-surface-container-lowest p-6 rounded-xl border border-slate-100 shadow-sm">
+        <div class="flex items-center gap-3 mb-3">
+            <span class="material-symbols-outlined text-primary">check_circle</span>
+            <div class="text-sm text-outline font-medium">Статистика рейсов</div>
+        </div>
+        <div class="space-y-2">
+            <div class="flex justify-between">
+                <span class="text-sm text-on-surface-variant">Запланировано</span>
+                <span class="font-semibold">@Model.TripsPlanned</span>
+            </div>
+            <div class="flex justify-between">
+                <span class="text-sm text-on-surface-variant">Выполняется</span>
+                <span class="font-semibold text-amber-600">@Model.TripsInProgress</span>
+            </div>
+            <div class="flex justify-between">
+                <span class="text-sm text-on-surface-variant">Завершено</span>
+                <span class="font-semibold text-secondary">@Model.TripsCompleted</span>
+            </div>
+            <div class="flex justify-between">
+                <span class="text-sm text-on-surface-variant">Отменено</span>
+                <span class="font-semibold text-error">@Model.TripsCancelled</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-surface-container-lowest p-6 rounded-xl border border-slate-100 shadow-sm">
+        <div class="flex items-center gap-3 mb-3">
+            <span class="material-symbols-outlined text-primary">local_gas_station</span>
+            <div class="text-sm text-outline font-medium">Топливо (30 дней)</div>
+        </div>
+        <div class="mt-2">
+            <div class="text-2xl font-extrabold text-on-surface">@Model.LitersLast30Days.ToString("N0") л</div>
+            <div class="text-lg font-semibold text-secondary mt-1">@Model.FuelCostLast30Days.ToString("N0") ₽</div>
+        </div>
+    </div>
+
+    <div class="bg-surface-container-lowest p-6 rounded-xl border border-slate-100 shadow-sm">
+        <div class="flex items-center gap-3 mb-3">
+            <span class="material-symbols-outlined text-primary">business</span>
+            <div class="text-sm text-outline font-medium">Инфраструктура</div>
+        </div>
+        <div class="space-y-2">
+            <div class="flex justify-between">
+                <span class="text-sm text-on-surface-variant">Перевозчиков</span>
+                <span class="font-semibold">@Model.TotalCarriers</span>
+            </div>
+            <div class="flex justify-between">
+                <span class="text-sm text-on-surface-variant">Активных маршрутов</span>
+                <span class="font-semibold">@Model.TotalRoutes</span>
+            </div>
+            <div class="flex justify-between">
+                <span class="text-sm text-on-surface-variant">Всего водителей</span>
+                <span class="font-semibold">@Model.TotalDrivers</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts row -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+    <div class="lg:col-span-2 bg-surface-container-lowest p-6 rounded-xl border border-slate-100 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <h2 class="text-lg font-bold text-on-surface">Динамика рейсов</h2>
+                <p class="text-xs text-outline mt-0.5">Количество рейсов по дням · последние 14 дней</p>
+            </div>
+            <span class="material-symbols-outlined text-primary">show_chart</span>
+        </div>
+        <div class="h-64">
+            <canvas id="tripsByDayChart"></canvas>
+        </div>
+    </div>
+
+    <div class="bg-surface-container-lowest p-6 rounded-xl border border-slate-100 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <h2 class="text-lg font-bold text-on-surface">Статусы рейсов</h2>
+                <p class="text-xs text-outline mt-0.5">Распределение по всем рейсам</p>
+            </div>
+            <span class="material-symbols-outlined text-primary">donut_large</span>
+        </div>
+        <div class="h-64 flex items-center justify-center">
+            <canvas id="tripsByStatusChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Trips -->
+<div class="bg-surface-container-lowest rounded-xl border border-slate-100 shadow-sm overflow-hidden">
+    <div class="p-6 border-b border-slate-100">
+        <h2 class="text-lg font-bold text-on-surface">Последние рейсы</h2>
+    </div>
+    <table class="w-full">
+        <thead class="bg-slate-50">
+            <tr>
+                <th class="text-left px-6 py-3 text-[11px] font-bold uppercase tracking-wider text-outline">№ рейса</th>
+                <th class="text-left px-6 py-3 text-[11px] font-bold uppercase tracking-wider text-outline">Маршрут</th>
+                <th class="text-left px-6 py-3 text-[11px] font-bold uppercase tracking-wider text-outline">Водитель</th>
+                <th class="text-left px-6 py-3 text-[11px] font-bold uppercase tracking-wider text-outline">Транспорт</th>
+                <th class="text-left px-6 py-3 text-[11px] font-bold uppercase tracking-wider text-outline">Плановый старт</th>
+                <th class="text-left px-6 py-3 text-[11px] font-bold uppercase tracking-wider text-outline">Статус</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+            @foreach (var trip in Model.RecentTrips)
+            {
+                var (badgeBg, badgeText, statusRu) = trip.Status switch
+                {
+                    TripStatus.Planned => ("bg-blue-50", "text-blue-700", "Запланирован"),
+                    TripStatus.InProgress => ("bg-amber-50", "text-amber-700", "Выполняется"),
+                    TripStatus.Completed => ("bg-green-50", "text-green-700", "Завершён"),
+                    TripStatus.Cancelled => ("bg-red-50", "text-red-700", "Отменён"),
+                    _ => ("bg-slate-50", "text-slate-700", trip.Status.ToString())
+                };
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="px-6 py-4 text-sm font-mono text-on-surface">@trip.TripNumber</td>
+                    <td class="px-6 py-4 text-sm font-semibold text-primary">№ @trip.RouteNumber</td>
+                    <td class="px-6 py-4 text-sm text-on-surface">@trip.DriverName</td>
+                    <td class="px-6 py-4 text-sm font-mono text-on-surface-variant">@trip.VehiclePlate</td>
+                    <td class="px-6 py-4 text-sm text-on-surface-variant">@trip.PlannedStartAt.ToLocalTime().ToString("dd.MM HH:mm")</td>
+                    <td class="px-6 py-4">
+                        <span class="@badgeBg @badgeText text-xs font-semibold px-3 py-1 rounded-full">@statusRu</span>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        const tripsByDay = @Html.Raw(JsonSerializer.Serialize(tripsByDayPayload));
+        const tripsByStatus = @Html.Raw(JsonSerializer.Serialize(statusPayload));
+
+        // 14-day bar chart
+        const ctxDay = document.getElementById('tripsByDayChart');
+        if (ctxDay && tripsByDay.length > 0) {
+            new Chart(ctxDay, {
+                type: 'bar',
+                data: {
+                    labels: tripsByDay.map(p => p.date),
+                    datasets: [{
+                        label: 'Рейсов',
+                        data: tripsByDay.map(p => p.count),
+                        backgroundColor: 'rgba(30, 136, 229, 0.75)',
+                        borderColor: '#1E88E5',
+                        borderWidth: 1,
+                        borderRadius: 6,
+                        maxBarThickness: 36
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#181c22',
+                            padding: 10,
+                            cornerRadius: 8,
+                            titleFont: { weight: '600' }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#717785', font: { size: 11 } }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            ticks: { color: '#717785', stepSize: 1, precision: 0 },
+                            grid: { color: '#e6e8f1', borderDash: [4, 4] }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Status donut chart
+        const ctxStatus = document.getElementById('tripsByStatusChart');
+        if (ctxStatus) {
+            new Chart(ctxStatus, {
+                type: 'doughnut',
+                data: {
+                    labels: tripsByStatus.map(s => s.label),
+                    datasets: [{
+                        data: tripsByStatus.map(s => s.count),
+                        backgroundColor: ['#1E88E5', '#FB8C00', '#43A047', '#ba1a1a'],
+                        borderColor: '#ffffff',
+                        borderWidth: 3,
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '62%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 12,
+                                boxWidth: 12,
+                                font: { size: 11, weight: '500' },
+                                color: '#414753'
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: '#181c22',
+                            padding: 10,
+                            cornerRadius: 8
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+}
